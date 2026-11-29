@@ -25,6 +25,7 @@ jobs:
           dotnet-version: '6.0.x'
 
       - name: Add BepInEx NuGet source
+        continue-on-error: true
         run: dotnet nuget add source https://nuget.bepinex.dev/v3/index.json --name bepinex
 
       - name: Restore dependencies
