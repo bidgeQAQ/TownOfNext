@@ -1,30 +1,12 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Net.Http;
 using System.Runtime.CompilerServices;
 using TONX.Modules;
 using LogLevel = BepInEx.Logging.LogLevel;
 
 namespace TONX;
 
-class Webhook
-{
-    public static void Send(string text)
-    {
-        if (Main.WebhookURL.Value == "none") return;
-        HttpClient httpClient = new();
-        Dictionary<string, string> strs = new()
-        {
-            { "content", text },
-            { "username", "TONX-Debugger" },
-            { "avatar_url", "https://npm.elemecdn.com/hexo-static@1.0.1/img/avatar.webp" }
-        };
-        TaskAwaiter<HttpResponseMessage> awaiter = httpClient.PostAsync(
-            Main.WebhookURL.Value, new FormUrlEncodedContent(strs)).GetAwaiter();
-        awaiter.GetResult();
-    }
-}
 class Logger
 {
     public static bool isEnable;

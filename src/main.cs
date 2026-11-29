@@ -44,13 +44,7 @@ public class Main : BasePlugin
     public static readonly bool AllowHtmlTagMsgOnOfficialServer = false;
     // == 链接相关设定 / Link Config ==
     public static readonly bool ShowGithubUrl = true;
-    public static readonly string GithubRepoUrl = "https://github.com/TownOfNext/TownOfNext";
-    public static readonly string CloudBaseUrl =
-#if DEBUG
-        "http://127.0.0.1:5051";
-#else 
-        "https://record.tonx.cc";
-#endif
+    public static readonly string GithubRepoUrl = "https://github.com/bidgeQAQ/TownOfNext";
     // ==========
 
     public Harmony Harmony { get; } = new Harmony(PluginGuid);
@@ -88,7 +82,6 @@ public class Main : BasePlugin
     public static ConfigEntry<string> Preset4 { get; private set; }
     public static ConfigEntry<string> Preset5 { get; private set; }
     //Other Configs
-    public static ConfigEntry<string> WebhookURL { get; private set; }
     public static ConfigEntry<float> LastKillCooldown { get; private set; }
     public static ConfigEntry<float> LastShapeshifterCooldown { get; private set; }
     public static OptionBackupData RealOptionsData;
@@ -142,7 +135,6 @@ public class Main : BasePlugin
 
     public static string OverrideWelcomeMsg = "";
     public static bool DoBlockNameChange = false;
-    public static bool NewLobby = false;
     public static byte FirstDied = byte.MaxValue;
     public static byte ShieldPlayer = byte.MaxValue;
 
@@ -224,7 +216,6 @@ public class Main : BasePlugin
         Preset3 = Config.Bind("Preset Name Options", "Preset3", "Preset_3");
         Preset4 = Config.Bind("Preset Name Options", "Preset4", "Preset_4");
         Preset5 = Config.Bind("Preset Name Options", "Preset5", "Preset_5");
-        WebhookURL = Config.Bind("Other", "WebhookURL", "none");
         MessageWait = Config.Bind("Other", "MessageWait", 1);
 
         LastKillCooldown = Config.Bind("Other", "LastKillCooldown", (float)30);

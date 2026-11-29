@@ -436,8 +436,6 @@ public static class Options
     public static OptionItem AutoWarnStopWords;
 
     // 云服务相关设定
-    public static OptionItem ShareLobby;
-    public static OptionItem ShareLobbyMinPlayer;
 
     // 游戏信息相关设定
     public static OptionItem AutoDisplayKillLog;
@@ -822,19 +820,6 @@ public static class Options
             .SetColor(new Color32(0, 121, 255, byte.MaxValue));
 
         if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
-        // 云服务相关设定
-        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
-        TextOptionItem.Create(2_100_002, "MenuTitle.CloudServer", TabGroup.SystemSettings)
-            .SetGameMode(CustomGameMode.Standard)
-            .SetColor(new Color32(0, 223, 162, byte.MaxValue));
-
-        ShareLobby = BooleanOptionItem.Create(2_001_001, "ShareLobby", false, TabGroup.SystemSettings, false)
-            .SetHeader(true)
-            .SetColor(new Color32(0, 223, 162, byte.MaxValue));
-        ShareLobbyMinPlayer = IntegerOptionItem.Create(2_001_002, "ShareLobbyMinPlayer", new(3, 12, 1), 5, TabGroup.SystemSettings, false).SetParent(ShareLobby)
-            .SetValueFormat(OptionFormat.Players)
-            .SetColor(new Color32(0, 223, 162, byte.MaxValue));
-
         if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 游戏信息相关设定
         if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;

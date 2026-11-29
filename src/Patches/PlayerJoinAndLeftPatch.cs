@@ -29,7 +29,6 @@ class OnGameJoinedPatch
         {
             GameStartManagerPatch.GameStartManagerUpdatePatch.exitTimer = -1;
             Main.DoBlockNameChange = false;
-            Main.NewLobby = true;
             Main.DevRole = new();
             EAC.DeNum = new();
 
@@ -64,7 +63,6 @@ class DisconnectInternalPatch
         ErrorText.Instance.CheatDetected = false;
         ErrorText.Instance.SBDetected = false;
         ErrorText.Instance.Clear();
-        // Cloud.StopConnect();
 
         if (AmongUsClient.Instance.AmHost && GameStates.InGame)
             GameManager.Instance.RpcEndGame(GameOverReason.ImpostorDisconnect, false);
@@ -118,7 +116,6 @@ class OnPlayerJoinedPatch
             }, 10f, "KickNonModClient");
             Main.SayStartTimes.Remove(client.Id);
             Main.SayBanwordsTimes.Remove(client.Id);
-            // if (Main.NewLobby && Options.ShareLobby.GetBool()) Cloud.ShareLobby();
         }
     }
 }

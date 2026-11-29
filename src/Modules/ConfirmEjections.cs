@@ -26,15 +26,9 @@ public static class ConfirmEjections
         int impNum = Main.AllAlivePlayerControls.Count(p => p.Is(CustomRoleTypes.Impostor) || p.Is(CustomRoles.Madmate));
         int neutralNum = Main.AllAlivePlayerControls.Count(p => p.Is(CustomRoleTypes.Neutral) || p.Is(CustomRoles.Charmed));
 
-        if (CustomRoles.Bard.IsExist()) // 吟游诗人创作
+        if (CustomRoles.Bard.IsExist()) // 吟游诗人创作（离线文本）
         {
-            try
-            {
-                using var http = new HttpClient();
-                http.Timeout = TimeSpan.FromSeconds(10);
-                text = http.GetStringAsync("https://v1.hitokoto.cn/?encode=text").GetAwaiter().GetResult();
-            }
-            catch { text = GetString("ByBardGetFailed"); }
+            text = GetString("ByBardGetFailed");
             text += "\n\t\t——" + GetString("ByBard");
             goto EndOfSession;
         }
