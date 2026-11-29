@@ -1,7 +1,6 @@
 using AmongUs.GameOptions;
 using Hazel;
 using TONX.Attributes;
-using TONX.Modules.Achievements.Neutral;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -104,7 +103,6 @@ public sealed class Prosecutors : RoleBase, IKiller, IAdditionalWinner
             && source.Owner.Player.GetRoleClass() == source.Owner)
         {
             source.Owner.interceptedKillers.Add((killer.PlayerId, killer.FriendCode));
-            BlankIntercepted.Trigger(source.Owner.Player);
         }
         killer.RpcProtectedMurderPlayer(target);
         killer.SetKillCooldownV2();

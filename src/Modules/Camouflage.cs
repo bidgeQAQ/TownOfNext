@@ -33,7 +33,9 @@ public static class Camouflage
 {
     public static NetworkedPlayerInfo.PlayerOutfit CamouflageOutfit_Default = new NetworkedPlayerInfo.PlayerOutfit().Set("", 15, "", "", "", "");
     public static NetworkedPlayerInfo.PlayerOutfit CamouflageOutfit_KPD = new NetworkedPlayerInfo.PlayerOutfit().Set("", 13, "hat_pk05_Plant", "", "visor_BubbleBumVisor", "");
+    public static NetworkedPlayerInfo.PlayerOutfit CamouflageOutfit_Black = new NetworkedPlayerInfo.PlayerOutfit().Set("", 6, "", "", "", "");
 
+    public static bool ShapeMasterCamo;
     public static bool IsCamouflage;
     public static Dictionary<byte, NetworkedPlayerInfo.PlayerOutfit> PlayerSkins = new();
 
@@ -41,11 +43,12 @@ public static class Camouflage
     public static void Init()
     {
         IsCamouflage = false;
+        ShapeMasterCamo = false;
         PlayerSkins.Clear();
     }
     public static void CheckCamouflage()
     {
-        if (!(AmongUsClient.Instance.AmHost && (Options.CommsCamouflage.GetBool() || CustomRoles.Concealer.IsExist(true)))) return;
+        if (!(AmongUsClient.Instance.AmHost && (Options.CommsCamouflage.GetBool() || CustomRoles.Concealer.IsExist(true) || ShapeMasterCamo))) return;
 
         var oldIsCamouflage = IsCamouflage;
 
@@ -68,12 +71,12 @@ public static class Camouflage
     }
     public static void RpcSetSkin(PlayerControl target, bool ForceRevert = false, bool RevertToDefault = false, bool ForceChange = false)
     {
-        if (!(AmongUsClient.Instance.AmHost && (Options.CommsCamouflage.GetBool() || CustomRoles.Concealer.IsExist(true)))) return;
+        if (!(AmongUsClient.Instance.AmHost && (Options.CommsCamouflage.GetBool() || CustomRoles.Concealer.IsExist(true) || ShapeMasterCamo))) return;
         if (target == null) return;
 
         var id = target.PlayerId;
 
-        if (IsCamouflage)
+        if (IsCamouflage || ShapeMasterCamo)
         {
             //コミュサボ中
 
@@ -81,11 +84,11 @@ public static class Camouflage
             if (PlayerState.GetByPlayerId(id).IsDead) return;
         }
 
-        var newOutfit = Options.KPDCamouflageMode.GetBool()
-            ? CamouflageOutfit_KPD
-            : CamouflageOutfit_Default;
+        var newOutfit = ShapeMasterCamo
+            ? CamouflageOutfit_Black
+            : (Options.KPDCamouflageMode.GetBool() ? CamouflageOutfit_KPD : CamouflageOutfit_Default);
 
-        if (!IsCamouflage || ForceRevert)
+        if (!(IsCamouflage || ShapeMasterCamo) || ForceRevert)
         {
             //コミュサボ解除または強制解除
 

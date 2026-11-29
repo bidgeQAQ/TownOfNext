@@ -1,4 +1,4 @@
-using AmongUs.GameOptions;
+﻿using AmongUs.GameOptions;
 using TMPro;
 using UnityEngine;
 using System.Text;
@@ -238,8 +238,6 @@ internal static class GameModeStandard
         {
             reason = GameOverReason.ImpostorsByKill;
 
-            if (CustomRoles.Sunnyboy.IsExist() && Main.AllAlivePlayerControls.Count() > 1) return false;
-
             var counts = EnumHelper.GetAllValues<CountTypes>()
                 .Where(x => x is not CountTypes.None and not CountTypes.OutOfGame)
                 .ToDictionary(
@@ -264,31 +262,6 @@ internal static class GameModeStandard
                         .Do(p => CustomWinnerHolder.WinnerIds.Add(p.PlayerId));
                 return true;
             }
-            // 病娇胜利：只剩病娇和暗恋对象存活（不依赖阵营分组，独立判断）
-            if (CustomRoles.Yandere.IsExist())
-            {
-                var yanderePlayer = Main.AllAlivePlayerControls.FirstOrDefault(p => p.Is(CustomRoles.Yandere));
-                if (yanderePlayer != null)
-                {
-                    var yandereRole = yanderePlayer.GetRoleClass() as Yandere;
-                    if (yandereRole != null)
-                    {
-                        var aliveOthers = Main.AllAlivePlayerControls.Where(p =>
-                            p.PlayerId != yanderePlayer.PlayerId &&
-                            p.PlayerId != yandereRole.Lover?.PlayerId).ToList();
-                        if (aliveOthers.Count == 0)
-                        {
-                            reason = GameOverReason.ImpostorsByKill;
-                            CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Yandere);
-                            CustomWinnerHolder.WinnerIds.Add(yanderePlayer.PlayerId);
-                            var lover = yandereRole.Lover;
-                            if (lover != null && lover.IsAlive())
-                                CustomWinnerHolder.WinnerIds.Add(lover.PlayerId);
-                            return true;
-                        }
-                    }
-                }
-            }
             var crewCount = counts.First(kvp => kvp.Key is CountTypes.Crew).Value;
             var nonZeroEntries = counts.Where(kvp => kvp.Key is not CountTypes.Crew && kvp.Value > 0).ToList();
             switch (nonZeroEntries.Count)
@@ -305,11 +278,6 @@ internal static class GameModeStandard
                         case CustomWinner.Impostor:
                             Main.AllPlayerControls
                                 .Where(pc => pc.GetCustomSubRoles().Contains(CustomRoles.Madmate))
-                                .Do(pc => CustomWinnerHolder.WinnerIds.Add(pc.PlayerId));
-                            break;
-                        case CustomWinner.Succubus:
-                            Main.AllPlayerControls
-                                .Where(pc => pc.GetCustomSubRoles().Contains(CustomRoles.Charmed))
                                 .Do(pc => CustomWinnerHolder.WinnerIds.Add(pc.PlayerId));
                             break;
                     }
@@ -461,9 +429,6 @@ internal static class GameModeStandard
                 cwColor = Utils.GetRoleColorCode(CustomRoles.Engineer);
                 break;
             //特殊勝利
-            case CustomWinner.Terrorist:
-                outro.Foreground.material.color = Color.red;
-                break;
             case CustomWinner.Lovers:
                 outro.BackgroundBar.material.color = Utils.GetRoleColor(CustomRoles.Lovers);
                 break;

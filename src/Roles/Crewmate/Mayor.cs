@@ -1,7 +1,6 @@
 using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 using TONX.Roles.AddOns.Common;
 
 namespace TONX.Roles.Crewmate;
@@ -92,7 +91,7 @@ public sealed class Mayor : RoleBase
         if (voterId == Player.PlayerId)
         {
             numVotes = AdditionalVote + 1;
-            if (isIntentional && numVotes > 1) MayorExtraVote.Trigger(Player);
+            if (isIntentional && numVotes > 1)  { };
         }
         return (votedForId, numVotes, doVote);
     }

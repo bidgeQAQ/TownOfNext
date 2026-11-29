@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -112,7 +111,6 @@ public sealed class Eraser : RoleBase, IImpostor
         if (wasCrew && oldRole != player.GetCustomRole() && player.GetCustomRole() == CustomRoles.Crewmate)
         {
             erasedPlayers.Add((player.PlayerId, player.FriendCode));
-            RoleErased.Trigger(Player);
         }
         NameNotifyManager.Notify(player, GetString("LostRoleByEraser"));
         Logger.Info($"{player.GetNameWithRole()} 被擦除了", "Eraser.AfterMeetingTasks");

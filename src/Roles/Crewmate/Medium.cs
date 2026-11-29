@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class Medium : RoleBase
@@ -103,7 +102,6 @@ public sealed class Medium : RoleBase
             Utils.SendMessage(GetString("Mediumship" + (ans ? "Yes" : "No")), medium.PlayerId, Utils.ColorString(RoleInfo.RoleColor, GetString("MediumshipTitle")));
             Utils.SendMessage(GetString("MediumshipDone"), player.PlayerId, Utils.ColorString(RoleInfo.RoleColor, GetString("MediumshipTitle")));
 
-            MediumAnswerReceived.Trigger(medium);
             roleClass.AnsweredGhostId = player.PlayerId;
             roleClass.AnsweredKillerId = player.GetRealKiller()?.PlayerId ?? byte.MaxValue;
             roleClass.ContactPlayer = byte.MaxValue;

@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -121,7 +120,7 @@ public sealed class Hacker : RoleBase, IImpostor
         }
         else
         {
-            if (ownBodyReport) HackerForceReport.Trigger(Player);
+            if (ownBodyReport)  { };
             _ = new LateTask(() => target?.NoCheckStartMeeting(Utils.GetPlayerById(targetId)?.Data), 0.15f, "Hacker Hacking Report");
         }
     }

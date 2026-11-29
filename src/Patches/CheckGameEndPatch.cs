@@ -85,10 +85,6 @@ class GameEndChecker
         CustomWinnerHolder.WriteTo(winnerWriter);
         AmongUsClient.Instance.FinishRpcImmediately(winnerWriter);
         
-        var settleTask = TONX.Modules.Achievements.Core.AchievementManager.SettleGameAsync();
-        while (!settleTask.IsCompleted) yield return null;
-        yield return null;
-
 
         // 蘇生を確実にゴーストロール設定の後に届けるための遅延
         yield return new WaitForSeconds(EndGameDelay);

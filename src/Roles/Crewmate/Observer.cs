@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class Observer : RoleBase
@@ -38,7 +37,6 @@ public sealed class Observer : RoleBase
                 || !observer.NotifiedAttacks.Add(info)) continue;
             player.RpcProtectedMurderPlayer(target);
             observer.ShieldNoticeCount++;
-            ObserverShieldNotice.Trigger(player);
         }
     }
 

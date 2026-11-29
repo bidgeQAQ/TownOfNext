@@ -1,7 +1,6 @@
 using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -48,10 +47,6 @@ public sealed class Warlock : RoleBase, IImpostor
             && !info.AttemptTarget.Data.Disconnected && info.AppearanceKiller == CursedPlayer
             && info.AppearanceTarget == info.AttemptTarget && info.AppearanceKiller != info.AttemptTarget)
             NonImpostorPuppetKill = true;
-        if (info.AttemptTarget == curseKillTarget && !info.IsSuicide && info.AttemptTarget.Data.IsDead
-            && !info.AttemptTarget.Data.Disconnected
-            && curseVictims.Add((info.AttemptTarget.PlayerId, info.AttemptTarget.FriendCode)))
-            CurseKillCompleted.Trigger(Player);
     }
     private static void SetupOptionItem()
     {

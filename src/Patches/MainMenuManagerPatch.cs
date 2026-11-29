@@ -10,7 +10,7 @@ public class MainMenuManagerPatch
 {
     public static MainMenuManager Instance { get; private set; }
 
-    public static GameObject InviteButton;
+    public static GameObject QuitButton;
     public static GameObject WebsiteButton;
     public static GameObject UpdateButton;
     public static GameObject PlayButton;
@@ -44,16 +44,15 @@ public class MainMenuManagerPatch
     [HarmonyPatch(typeof(SignInStatusComponent), nameof(SignInStatusComponent.SetOnline)), HarmonyPostfix]
     public static void SetOnline_Postfix() { _ = new LateTask(() => { isOnline = true; NameTagManager.Init(); }, 0.1f, "Set Online Status"); }
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.LateUpdate)), HarmonyPostfix]
-    public static void MainMenuManager_LateUpdate()
+    public static void MainMenuManager_LateUpdate(MainMenuManager __instance)
     {
-        var asa1 = InviteButton?.GetComponent<PassiveButton>()?.GetComponent<AspectScaledAsset>() ?? null;
+        var asa1 = QuitButton?.GetComponent<PassiveButton>()?.GetComponent<AspectScaledAsset>() ?? null;
         asa1?.ScaleObject(Utils.GetAspectRatio(Screen.width, Screen.height));
         
         var asa2 = WebsiteButton?.GetComponent<PassiveButton>()?.GetComponent<AspectScaledAsset>() ?? null;
         asa2?.ScaleObject(Utils.GetAspectRatio(Screen.width, Screen.height));
 
         CustomPopup.Update();
-        TONX.Modules.Achievements.AchievementInterface.AchievementPanel.Update();
 
         if (GameObject.Find("MainUI") == null) ShowingPanel = false;
 
@@ -75,6 +74,7 @@ public class MainMenuManagerPatch
         Vector3 lerp2 = Vector3.Lerp(pos2, new Vector3(pos2.x, 7.1f, pos2.z), Time.deltaTime * 1.4f);
         bak.transform.position = lerp2;
         if (pos2.y > 7f) ShowedBak = true;
+
     }
 
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start)), HarmonyPostfix]
@@ -82,9 +82,18 @@ public class MainMenuManagerPatch
     {
         Instance = __instance;
 
-        SimpleButton.SetBase(__instance.quitButton);
+        Try("SetBase", () => SimpleButton.SetBase(__instance.quitButton));
 
-        int row = 1; int col = 0;
+        if (Main.IsAprilFools)
+        {
+            var bq = new GameObject("title_BQ");
+            bq.transform.position = new Vector3(4.1f, -2f, 0f);
+            bq.transform.localScale *= 1.8f;
+            var bqRenderer = bq.AddComponent<SpriteRenderer>();
+            bqRenderer.sprite = Utils.LoadSprite("TONX.Resources.Images.BQ.png", 300f);
+        }
+
+        int row = 0; int col = 0;
 
         GameObject CreatButton(string text, Action action)
         {
@@ -110,58 +119,54 @@ public class MainMenuManagerPatch
             );
             return button;
         }
-
-        if (Main.IsAprilFools)
-        {
-            var bq = new GameObject("title_BQ");
-            bq.transform.position = new Vector3(4.1f, -2f, 0f);
-            bq.transform.localScale *= 1.8f;
-            var bqRenderer = bq.AddComponent<SpriteRenderer>();
-            bqRenderer.sprite = Utils.LoadSprite("TONX.Resources.Images.BQ.png", 300f);
-        }
-
+        // Github Button
         string extraLinkName = "Github";
         string extraLinkUrl = Main.GithubRepoUrl;
         bool extraLinkEnabled = Main.ShowGithubUrl;
-        
-        string websiteLinkName = GetString("Website");
-        string websiteLinkUrl = Main.WebsiteUrl;
-        bool websiteLinkEnabled = Main.ShowWebsiteButton;
-        
-         if (IsChineseUser ? Main.ShowQQButton : Main.ShowDiscordButton)
-         {
-             extraLinkName = IsChineseUser ? "QQ群" : "Discord";
-             extraLinkUrl = IsChineseUser ? Main.QQInviteUrl : Main.DiscordInviteUrl;
-             extraLinkEnabled = true;
-         }
 
-        if (InviteButton == null) InviteButton = CreatButton(extraLinkName, () =>
+        // 任何一步抛异常都不会再连累后面的步骤，异常原文写进日志方便定位
+        Try("extra buttons", () =>
         {
+            if (WebsiteButton == null)
+            {
+                WebsiteButton = CreatButton(extraLinkName, () =>
+                {
 #if Android
-            OpenURLAndroid(extraLinkUrl);
+                    OpenURLAndroid(extraLinkUrl);
 #elif Windows
-            Application.OpenURL(extraLinkUrl);
+                    Application.OpenURL(extraLinkUrl);
 #endif
-        });
-        InviteButton.gameObject.SetActive(extraLinkEnabled);
-        InviteButton.name = "TONX Extra Link Button";
+                });
+                WebsiteButton.name = "TONX Extra Link Button";
+            }
+            WebsiteButton.gameObject.SetActive(extraLinkEnabled);
 
-        if (WebsiteButton == null) WebsiteButton = CreatButton(websiteLinkName, () =>
-        {
-#if Android
-            OpenURLAndroid(websiteLinkUrl);
-#elif Windows
-            Application.OpenURL(websiteLinkUrl);
-#endif
+            // Quit Button（原版 PassiveButton.buttonText 在部分按钮上是 null，改从层级取文本）
+            if (QuitButton == null)
+            {
+                string quitButtonText = "Quit";
+                var quitLabelTf = __instance.quitButton != null
+                    ? __instance.quitButton.transform.FindChild("FontPlacer")
+                    : null;
+                var quitLabel = quitLabelTf != null && quitLabelTf.childCount > 0
+                    ? quitLabelTf.GetChild(0).GetComponent<TextMeshPro>()
+                    : null;
+                if (quitLabel != null) quitButtonText = quitLabel.text;
+
+                QuitButton = CreatButton(quitButtonText, () => Application.Quit());
+                QuitButton.name = "TONX Extra Quit Button";
+            }
+            QuitButton.gameObject.SetActive(true);
         });
-        WebsiteButton.gameObject.SetActive(websiteLinkEnabled);
-        WebsiteButton.name = "TONX Website Button";
-        
-#if Android
-        // 對Android端按鈕重叠問題的容錯
-        // 此段代碼必須在所有創建按鈕代碼後
-        __instance.quitButton.gameObject.SetActive(false); // 因會和按鈕重叠，故隱藏 
-#endif
+
+        Try("hide vanilla buttons", () =>
+        {
+            HideButtonKeepActive(__instance.quitButton);
+            HideButtonKeepActive(__instance.creditsButton);
+            Logger.Info("[MainMenu] vanilla quit/credits buttons hidden", "MainMenu");
+        });
+
+
 #if Windows
         if (UpdateButton == null)
         {
@@ -186,6 +191,28 @@ public class MainMenuManagerPatch
 
         Application.targetFrameRate = Main.UnlockFPS.Value ? 165 : 60;
     }
+    // 让按钮"隐形"但不失活：activeSelf 仍为 true（activeSelf/GetComponent 之类的检查都还能过），
+    // 只是缩放归零 + 关掉输入和碰撞体；顺带销毁 AspectScaledAsset，否则它会按分辨率把 localScale 还原回去。
+    private static void Try(string what, Action act)
+    {
+        try { act(); }
+        catch (Exception ex) { Logger.Error($"[MainMenu] {what} threw: {ex}", "MainMenu"); }
+    }
+
+    private static void HideButtonKeepActive(PassiveButton button)
+    {
+        if (button == null) return;
+        var go = button.gameObject;
+        if (go == null) return;
+
+        go.transform.localScale = Vector3.zero;
+        button.enabled = false;
+        var box = go.GetComponent<BoxCollider2D>();
+        if (box != null) box.enabled = false;
+        var asa = go.GetComponent<AspectScaledAsset>();
+        if (asa != null) Object.Destroy(asa);
+    }
+
 #if Android
     private static void OpenURLAndroid(string url)
     {

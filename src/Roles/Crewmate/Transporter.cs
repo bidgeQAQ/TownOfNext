@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class Transporter : RoleBase
@@ -58,7 +57,6 @@ public sealed class Transporter : RoleBase
             Utils.TP(tar1.NetTransform, tar2.GetTruePosition());
             Utils.TP(tar2.NetTransform, pos);
             if (differentPositions && transportedTasks.Add(MyTaskState.CompletedTasksCount))
-                PlayersTransported.Trigger(Player);
             tar1.RPCPlayCustomSound("Teleport");
             tar2.RPCPlayCustomSound("Teleport");
             tar1.Notify(Utils.ColorString(Utils.GetRoleColor(CustomRoles.Transporter), string.Format(GetString("TeleportedByTransporter"), tar2.GetRealName())));

@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -114,7 +113,6 @@ public sealed class JudgeTONX : RoleBase, IMeetingButton
         if (!judgeSuicide)
         {
             SuccessfulTrials++;
-            JudgeCorrectTrial.Trigger(Player);
         }
         else TrialMisfired = true;
 

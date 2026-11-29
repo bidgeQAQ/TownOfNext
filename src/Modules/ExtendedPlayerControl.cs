@@ -1,4 +1,4 @@
-using AmongUs.GameOptions;
+﻿using AmongUs.GameOptions;
 using Hazel;
 using InnerNet;
 using System.Text;
@@ -703,15 +703,6 @@ static class ExtendedPlayerControl
         var text = role.ToString();
 
         var Prefix = "";
-        if (!InfoLong)
-            switch (role)
-            {
-                case CustomRoles.Mafia:
-                    if (roleClass is not Mafia mafia) break;
-
-                    Prefix = mafia.CanUseKillButton() ? "After" : "Before";
-                    break;
-            };
         var Info = (role.IsVanilla() ? "Blurb" : "Info") + (InfoLong ? "Long" : "");
         return GetString($"{Prefix}{text}{Info}");
     }
@@ -790,7 +781,7 @@ static class ExtendedPlayerControl
     public static bool Is(this PlayerControl target, CustomRoleTypes type) { return target.GetCustomRole().GetCustomRoleTypes() == type; }
     public static bool Is(this PlayerControl target, RoleTypes type) { return target.GetCustomRole().GetRoleTypes() == type; }
     public static bool Is(this PlayerControl target, CountTypes type) { return target.GetCountTypes() == type; }
-    public static bool IsEaten(this PlayerControl target) => GameStates.IsInGame && Pelican.IsEaten(target.PlayerId);
+    public static bool IsEaten(this PlayerControl target) => false;
     public static bool IsAlive(this PlayerControl target)
     {
         //ロビーなら生きている
@@ -866,15 +857,4 @@ static class ExtendedPlayerControl
             }
         }
     }
-    
-    public static TONX.Modules.Achievements.Core.CustomAchievementData GetAchievementInfo(this PlayerControl player)
-        => player == null ? null : TONX.Modules.Achievements.Core.CustomAchievementDataManager.GetByPlayer(player);
-
-    public static TONX.Modules.Achievements.Core.CustomAchievementData GetAchievementInfo(this PlayerControl player, bool fetchIfMissing)
-    {
-        var data = player.GetAchievementInfo();
-        if (data == null) return null;
-
-        return data;
     }
-}

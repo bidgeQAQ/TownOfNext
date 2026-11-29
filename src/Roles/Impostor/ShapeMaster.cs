@@ -1,5 +1,4 @@
 using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -41,13 +40,20 @@ public sealed class ShapeMaster : RoleBase, IImpostor
         KilledWithinShiftWindow = false;
         lastShiftEndTime = float.MinValue;
     }
+    public static bool IsCamoActive => Camouflage.ShapeMasterCamo;
+
     public override void OnShapeshift(PlayerControl target)
     {
-        if (Is(target)) return;
+        if (Is(target))
+        {
+            EndCamo();
+            return;
+        }
         ShiftedTargets.Add(target.PlayerId);
         ShiftedTargetCount = ShiftedTargets.Count;
         lastShiftEndTime = Time.time + shapeshiftDuration;
-        if (ShiftedTargets.Count >= 2) ShapeMasterTwoForms.Trigger(Player);
+        StartCamo();
+        if (ShiftedTargets.Count >= 2)  { };
     }
 
     public void BeforeMurderPlayerAsKiller(MurderInfo info)
@@ -68,5 +74,43 @@ public sealed class ShapeMaster : RoleBase, IImpostor
         AURoleOptions.ShapeshifterCooldown = 0f;
         AURoleOptions.ShapeshifterLeaveSkin = false;
         AURoleOptions.ShapeshifterDuration = shapeshiftDuration;
+    }
+    private void StartCamo()
+    {
+        Camouflage.ShapeMasterCamo = true;
+        if (AmongUsClient.Instance.AmHost) ApplyCamoToAll();
+        _ = new LateTask(() =>
+        {
+            if (!Camouflage.ShapeMasterCamo) return;
+            if (!AmongUsClient.Instance.AmHost) return;
+            if (!GameStates.IsInTask) { EndCamo(); return; }
+            ApplyCamoToAll();
+        }, 1.2f, "ShapeMasterCamoRefresh");
+    }
+    private static void ApplyCamoToAll()
+    {
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            if (pc == null || pc.Data == null || pc.Data.IsDead) continue;
+            Camouflage.RpcSetSkin(pc, ForceChange: true);
+        }
+        Utils.NotifyRoles(NoCache: true);
+    }
+    public void EndCamo()
+    {
+        if (!Camouflage.ShapeMasterCamo) return;
+        Camouflage.ShapeMasterCamo = false;
+        if (!AmongUsClient.Instance.AmHost) return;
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            if (pc == null || pc.Data == null) continue;
+            Camouflage.RpcSetSkin(pc, ForceRevert: true, RevertToDefault: true);
+        }
+        Utils.NotifyRoles(NoCache: true);
+    }
+    public override void OnStartMeeting() => EndCamo();
+    public override void OnPlayerDeath(PlayerControl player, CustomDeathReason deathReason, bool isOnMeeting = false)
+    {
+        if (player != null && Is(player)) EndCamo();
     }
 }

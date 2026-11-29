@@ -82,6 +82,7 @@ internal class ChatCommands
             blockForLocalPlayer = true;
     }
 }
+
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.Update))]
 internal class ChatUpdatePatch
 {
@@ -125,6 +126,7 @@ internal class ChatUpdatePatch
         __instance.timeSinceLastMessage = 0f;
     }
 }
+
 [HarmonyPatch(typeof(FreeChatInputField), nameof(FreeChatInputField.UpdateCharCount))]
 internal class UpdateCharCountPatch
 {
@@ -140,6 +142,7 @@ internal class UpdateCharCountPatch
             __instance.charCountText.color = Color.red;
     }
 }
+
 [HarmonyPatch(typeof(FreeChatInputField), nameof(FreeChatInputField.OnFieldChanged))]
 internal class OnFieldChangedPatch
 {
@@ -149,6 +152,7 @@ internal class OnFieldChangedPatch
         __instance.UpdateCharCount();
     }
 }
+
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
 internal class AddChatPatch
 {
@@ -162,6 +166,7 @@ internal class AddChatPatch
         if (!AmongUsClient.Instance.AmHost) return;
     }
 }
+
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendChat))]
 internal class RpcSendChatPatch
 {

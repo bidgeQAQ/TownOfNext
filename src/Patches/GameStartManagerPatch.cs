@@ -161,7 +161,7 @@ public class GameStartManagerPatch
                     var dummyComponent = client.Character.GetComponent<DummyBehaviour>();
                     if (dummyComponent != null && dummyComponent.enabled)
                         continue;
-                    if (!MatchVersions(client.Id, true))
+                    if (!MatchVersions(client.Id))
                     {
                         canStartGame = false;
                         mismatchedPlayerNameList.Add(Utils.ColorString(Palette.PlayerColors[client.ColorId], client.Character.Data.PlayerName));
@@ -178,7 +178,7 @@ public class GameStartManagerPatch
             }
             else
             {
-                if (MatchVersions(Main.HostClientId, true) || Main.VersionCheat.Value)
+                if (MatchVersions(Main.HostClientId) || Main.VersionCheat.Value)
                     exitTimer = 0;
                 else
                 {

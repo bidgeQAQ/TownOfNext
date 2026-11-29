@@ -1,5 +1,4 @@
 using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Crewmate;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Crewmate;
@@ -61,7 +60,6 @@ public sealed class Repairman : RoleBase, ISystemTypeUpdateHook
     private void RecordQuickRepair()
     {
         UsedQuickRepair = true;
-        RepairmanOneClickFix.Trigger(Player);
     }
 
     private bool DoorsProgressing = false;

@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Impostor;
@@ -48,7 +47,7 @@ public sealed class Bard : RoleBase, IImpostor
         if (KillCooldown < previousCooldown)
         {
             CooldownReductions++;
-            if (CooldownReductions == 1) VerseWritten.Trigger(Player);
+            if (CooldownReductions == 1)  { };
         }
     }
 }

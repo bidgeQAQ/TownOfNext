@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Impostor;
@@ -51,7 +50,7 @@ public sealed class Concealer : RoleBase, IImpostor
 
         if (!AmongUsClient.Instance.AmHost) return;
 
-        if (Shapeshifting) ConcealerActivate.Trigger(Player);
+        if (Shapeshifting)  { };
 
         Camouflage.CheckCamouflage();
     }

@@ -1,4 +1,4 @@
-using AmongUs.GameOptions;
+﻿using AmongUs.GameOptions;
 using System.Text;
 using System.Text.RegularExpressions;
 using Hazel;
@@ -608,8 +608,6 @@ class FixedUpdatePatch
                 //自分自身の名前の色を変更
                 if (target.AmOwner && GameStates.IsInTask)
                 { //targetが自分自身
-                    if (seer.IsEaten())
-                        RealName = Utils.ColorString(Utils.GetRoleColor(CustomRoles.Pelican), GetString("EatenByPelican"));
                     if (NameNotifyManager.GetNameNotify(target, out var name))
                         RealName = name;
                 }
@@ -846,7 +844,6 @@ class PlayerControlCompleteTaskPatch
         }
         //属性クラスの扱いを決定するまで仮置き
         ret &= Workhorse.OnCompleteTask(pc);
-        ret &= Capitalist.OnCompleteTask(pc);
 
         Utils.NotifyRoles();
         return ret;

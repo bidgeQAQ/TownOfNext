@@ -1,5 +1,4 @@
-﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
+using AmongUs.GameOptions;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Impostor;
@@ -28,9 +27,6 @@ public sealed class KillingMachine : RoleBase, IImpostor
     public int SuccessfulKills => victims.Count;
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
-        if (!info.IsSuicide && info.AttemptTarget.Data.IsDead && !info.AttemptTarget.Data.Disconnected
-            && victims.Add((info.AttemptTarget.PlayerId, info.AttemptTarget.FriendCode)))
-            MachineKillCompleted.Trigger(Player);
     }
     private static void SetupOptionItem()
     {

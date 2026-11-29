@@ -1,7 +1,6 @@
 using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -126,7 +125,6 @@ public sealed class Puppeteer : RoleBase, IImpostor
                 if (eligiblePuppetKill && target.Data.IsDead && !target.Data.Disconnected)
                     NonImpostorPuppetKill = true;
                 PuppetKills++;
-                PuppeteerPuppetKill.Trigger(Player);
                 Utils.MarkEveryoneDirtySettings();
                 Puppets.Remove(puppet.PlayerId);
                 SendRPC(puppet.PlayerId, 2);

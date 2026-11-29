@@ -1,7 +1,6 @@
 using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -67,13 +66,6 @@ public sealed class Sniper : RoleBase, IImpostor
     private readonly HashSet<(byte, string)> rayVictims = new();
     public int SuccessfulSnipes => rayVictims.Count;
 
-    private void RecordSnipeAchievement(MurderInfo info)
-    {
-        if (info.AttemptTarget == rayTarget && !info.IsSuicide && info.AttemptTarget.Data.IsDead
-            && !info.AttemptTarget.Data.Disconnected
-            && rayVictims.Add((info.AttemptTarget.PlayerId, info.AttemptTarget.FriendCode)))
-            SnipeCompleted.Trigger(Player);
-    }
     public static void SetupOptionItem()
     {
         SniperBulletCount = IntegerOptionItem.Create(RoleInfo, 10, OptionName.SniperBulletCount, new(1, 5, 1), 2, false)
@@ -131,7 +123,6 @@ public sealed class Sniper : RoleBase, IImpostor
     /// <param name="info"></param>
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
-        RecordSnipeAchievement(info);
         //AttemptKillerは自分確定
         //スナイパーがAppearanceKillerだった場合は狙撃じゃない
         //ターゲットが自殺扱いなら狙撃

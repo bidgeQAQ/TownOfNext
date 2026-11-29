@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 
 // 来源：https://github.com/Yumenopai/TownOfHost_Y
@@ -69,7 +68,6 @@ public sealed class Greedy : RoleBase, IImpostor
         if (PendingFirstKillAfterMeeting && usedOdd)
         {
             PendingFirstKillAfterMeeting = false;
-            GreedyAfterMeetingKill.Trigger(Player);
         }
         Player.ResetKillCooldown();
         Player.SyncSettings();

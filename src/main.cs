@@ -43,12 +43,6 @@ public class Main : BasePlugin
     public const VersionType VerType = VersionType.Release;
     public static readonly bool AllowHtmlTagMsgOnOfficialServer = false;
     // == 链接相关设定 / Link Config ==
-    public static readonly bool ShowWebsiteButton = true;
-    public static readonly string WebsiteUrl = IsChineseLanguageUser ? "https://tonx.cc/" : "https://tonx.cc/en/";
-    public static readonly bool ShowQQButton = true;
-    public static readonly string QQInviteUrl = "https://qm.qq.com/q/r50rI1beeI";
-    public static readonly bool ShowDiscordButton = true;
-    public static readonly string DiscordInviteUrl = "https://dsc.gg/tonext";
     public static readonly bool ShowGithubUrl = true;
     public static readonly string GithubRepoUrl = "https://github.com/TownOfNext/TownOfNext";
     public static readonly string CloudBaseUrl =
@@ -395,27 +389,16 @@ public enum CustomWinner
     Impostor = CustomRoles.Impostor,
     Crewmate = CustomRoles.Crewmate,
     Jester = CustomRoles.Jester,
-    Terrorist = CustomRoles.Terrorist,
     Lovers = CustomRoles.Lovers,
     Executioner = CustomRoles.Executioner,
     Arsonist = CustomRoles.Arsonist,
-    Revolutionist = CustomRoles.Revolutionist,
     Jackal = CustomRoles.Jackal,
-    God = CustomRoles.God,
-    Mario = CustomRoles.Mario,
-    Innocent = CustomRoles.Innocent,
-    Pelican = CustomRoles.Pelican,
     YouTuber = CustomRoles.YouTuber,
     Egoist = CustomRoles.Egoist,
-    Demon = CustomRoles.Demon,
-    Stalker = CustomRoles.Stalker,
     Workaholic = CustomRoles.Workaholic,
-    Collector = CustomRoles.Collector,
     BloodKnight = CustomRoles.BloodKnight,
-    Succubus = CustomRoles.Succubus,
     PlagueDoctor = CustomRoles.PlagueDoctor,
     Doomsayer = CustomRoles.Doomsayer,
-    Yandere = CustomRoles.Yandere
 }
 public enum SuffixModes
 {

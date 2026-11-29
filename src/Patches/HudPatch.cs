@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using TONX.Attributes;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
@@ -264,7 +264,7 @@ class VentButtonDoClickPatch
     {
         var pc = PlayerControl.LocalPlayer;
         if (pc == null || pc.inVent || __instance.currentTarget == null || !pc.CanMove || !__instance.isActiveAndEnabled) return true;
-        if (pc.GetCustomRole() is CustomRoles.Swooper or CustomRoles.Arsonist or CustomRoles.Revolutionist or CustomRoles.Veteran or CustomRoles.Paranoia or CustomRoles.Mayor or CustomRoles.Grenadier or CustomRoles.DoveOfPeace)
+        if (pc.GetCustomRole() is CustomRoles.Arsonist or CustomRoles.Veteran or CustomRoles.Paranoia or CustomRoles.Mayor or CustomRoles.Grenadier or CustomRoles.DoveOfPeace)
         {
             pc?.MyPhysics?.RpcEnterVent(__instance.currentTarget.Id);
             return false;

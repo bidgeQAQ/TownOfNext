@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Impostor;
@@ -76,7 +75,6 @@ public sealed class SoulCatcher : RoleBase, IImpostor
                     if (differentPositions)
                     {
                         lastSwap = UnityEngine.Time.time;
-                        SoulsSwapped.Trigger(Player);
                     }
                 }
             }, 1.5f, "SoulCatcher.OnShapeshift");

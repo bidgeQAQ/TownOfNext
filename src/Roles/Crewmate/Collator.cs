@@ -1,6 +1,5 @@
 using AmongUs.GameOptions;
 using Hazel;
-using TONX.Modules.Achievements.Crewmate;
 using TONX.Modules;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
@@ -132,7 +131,7 @@ public sealed class Collator : RoleBase, IKiller
         Samples.Add((target.PlayerId, team));
         if (team == CustomRoleTypes.Impostor) SampledImpostorId = target.PlayerId;
         SendRPC_SetCollated();
-        if (secondCollate) CollatorTwoSamples.Trigger(killer);
+        if (secondCollate)  { };
 
         Logger.Info($"{killer.GetNameWithRole()}: 提取样本 => {target.GetNameWithRole()}", "Collator.OnCheckMurderAsKiller");
         if (secondCollate) Logger.Info($"{killer.GetNameWithRole()}: 剩余{CollateLimit}次提取机会", "Collator.OnCheckMurderAsKiller");

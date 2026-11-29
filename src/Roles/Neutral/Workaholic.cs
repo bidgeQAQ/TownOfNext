@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Neutral;
 using UnityEngine;
 
 namespace TONX.Roles.Neutral;
@@ -67,7 +66,6 @@ public sealed class Workaholic : RoleBase
     {
         if (AssignedBatchTasks > 0
             && MyTaskState.CompletedTasksCount - BatchCompletedBaseline >= (AssignedBatchTasks + 1) / 2)
-            WorkaholicHalfTasks.Trigger(Player);
         if (MyTaskState.IsTaskFinished && (Player.IsAlive() || !OptionNoWinAtDeath.GetBool()))
         {
             Logger.Info("Workaholic completed all tasks", "Workaholic");

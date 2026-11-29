@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 using Hazel;
 
 namespace TONX.Roles.Crewmate;
@@ -115,7 +114,6 @@ public sealed class Veteran : RoleBase
             target.RpcMurderPlayerV2(killer);
             CounterKills++;
             if (killer.GetCustomRole().IsImpostorTeam()) KilledImpostorAttacker = true;
-            VeteranCounterKill.Trigger(Player);
             Logger.Info($"{target.GetRealName()} 老兵反弹击杀：{killer.GetRealName()}", "Veteran.OnCheckMurderAsTarget");
             return false;
         }

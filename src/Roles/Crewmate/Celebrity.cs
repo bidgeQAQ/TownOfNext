@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class Celebrity : RoleBase
@@ -76,7 +75,7 @@ public sealed class Celebrity : RoleBase
                 pc.Notify(Utils.ColorString(RoleInfo.RoleColor, GetString("OnCelebrityDead")));
             }
         }
-        if (notified) CelebrityDeathNotice.Trigger(player);
+        if (notified)  { };
     }
     public override void OnVotingComplete(MeetingVoteManager.VoteResult voteResult)
     {

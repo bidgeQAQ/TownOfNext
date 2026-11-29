@@ -1,4 +1,4 @@
-using AmongUs.GameOptions;
+﻿using AmongUs.GameOptions;
 using TONX.Attributes;
 using TONX.Roles.Neutral;
 
@@ -99,13 +99,7 @@ public class PlayerState
         }
         if (role == CustomRoles.Charmed)
         {
-            CountType = Succubus.OptionCharmedCountMode.GetInt() switch
-            {
-                0 => CountTypes.OutOfGame,
-                1 => CountTypes.Succubus,
-                2 => CountType,
-                _ => throw new NotImplementedException()
-            };
+            CountType = CountTypes.OutOfGame;
             SubRoles.Remove(CustomRoles.Madmate);
         }
 

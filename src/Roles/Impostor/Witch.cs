@@ -2,7 +2,6 @@ using AmongUs.GameOptions;
 using Hazel;
 using System.Text;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Impostor;
@@ -174,7 +173,6 @@ public sealed class Witch : RoleBase, IImpostor, IDoubleTrigger
             if (spelledIdList.Count > 0)
             {
                 CurseKills += spelledIdList.Count;
-                WitchCurseKill.Trigger(Player);
             }
         }
         //実行してもしなくても呪いはすべて解除

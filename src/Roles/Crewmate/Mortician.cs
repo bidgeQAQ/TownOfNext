@@ -1,7 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 using UnityEngine;
 
 namespace TONX.Roles.Crewmate;
@@ -111,7 +110,6 @@ public sealed class Mortician : RoleBase
         if (MsgToSend != null)
         {
             msgToSend.Add((MsgToSend, Player.PlayerId, Utils.ColorString(RoleInfo.RoleColor, GetString("MorticianCheckTitle"))));
-            MorticianLastContact.Trigger(Player);
         }
         MsgToSend = null;
     }

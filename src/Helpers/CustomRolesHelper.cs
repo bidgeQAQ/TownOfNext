@@ -197,9 +197,5 @@ public enum CountTypes
     Crew = CustomWinner.Crewmate,
     Impostor = CustomWinner.Impostor,
     Jackal = CustomWinner.Jackal,
-    Pelican = CustomWinner.Pelican,
-    Demon = CustomWinner.Demon,
     BloodKnight = CustomWinner.BloodKnight,
-    Succubus = CustomWinner.Succubus,
-    Yandere = CustomWinner.Yandere,
 }

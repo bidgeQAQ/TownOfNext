@@ -1,6 +1,5 @@
 using AmongUs.GameOptions;
 using Hazel;
-using TONX.Modules.Achievements.Crewmate;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -167,7 +166,6 @@ public sealed class Sheriff : RoleBase, IKiller
         if (target.GetCustomRole().IsImpostor())
         {
             if (ImpostorKillTargets.Add(target.PlayerId)) SuccessfulImpostorKills++;
-            SheriffImpostorKill.Trigger(Player);
         }
     }
     public override string GetProgressText(bool comms = false) => Utils.ColorString(CanUseKillButton() ? Color.yellow : Color.gray, $"({ShotLimit})");

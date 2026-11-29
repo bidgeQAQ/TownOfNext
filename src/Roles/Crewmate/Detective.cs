@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class DetectiveTONX : RoleBase
@@ -64,7 +63,6 @@ public sealed class DetectiveTONX : RoleBase
         if (MsgToSend != null)
         {
             msgToSend.Add((MsgToSend, Player.PlayerId, Utils.ColorString(RoleInfo.RoleColor, GetString("DetectiveNoticeTitle"))));
-            DetectiveClue.Trigger(Player);
         }
         MsgToSend = null;
     }

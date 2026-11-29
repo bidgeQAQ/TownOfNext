@@ -7,21 +7,88 @@ using UnityEngine;
 
 namespace TONX;
 
+[HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
+internal static class OptionsLoadPumpPatch
+{
+    // 每帧在主线程推进选项装载：既有时间片上限，也保证分配/构造都发生在主线程
+    public static void Postfix() => Options.PumpLoad();
+}
+
 [HarmonyPatch]
 public static class Options
 {
-    static Task taskOptionsLoad;
+    // —— 选项装载：分帧协程，全部在主线程执行，每帧最多占用 LoadSliceMs 毫秒 ——
+    // 旧实现是 Task.Run(Load) + 主线程 .Wait()：装载线程上的托管分配会触发 GC，
+    // 而 IL2CPP 的 Boehm GC 不认这个线程，打印 "Collecting from unknown thread" 后 abort
+    // （崩溃落在 GameAssembly.dll，异常代码 0x80000003）。现在装载回到主线程，且不再互相等待。
+    private const long LoadSliceMs = 4;
+    private static System.Collections.IEnumerator loadRoutine;
+    private static readonly System.Diagnostics.Stopwatch loadSliceWatch = new();
+    private static readonly System.Diagnostics.Stopwatch loadTotalWatch = new();
+    private static bool loadStarted;
+    private static bool loadSlicing;
+
     [HarmonyPatch(typeof(TranslationController), nameof(TranslationController.Initialize)), HarmonyPostfix]
     public static void OptionsLoadStart()
     {
         Logger.Info("Options.Load Start", "Options");
-        taskOptionsLoad = Task.Run(Load);
+        StartLoad();
     }
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start)), HarmonyPostfix]
     public static void WaitOptionsLoad()
     {
-        taskOptionsLoad.Wait();
-        Logger.Info("Options.Load End", "Options");
+        // 不再阻塞主线程：装载由 PumpLoad 每帧推进
+        Logger.Info($"Options.Load End (loaded: {IsLoaded}, {loadTotalWatch.ElapsedMilliseconds}ms)", "Options");
+    }
+
+    public static void StartLoad()
+    {
+        if (loadStarted || IsLoaded) return;
+        loadStarted = true;
+        loadSlicing = true;
+        loadTotalWatch.Restart();
+        loadRoutine = LoadRoutine();
+    }
+
+    /// <summary>主线程每帧推进装载（由 ModManager.LateUpdate 补丁调用）</summary>
+    public static void PumpLoad()
+    {
+        if (IsLoaded || !loadStarted) return;
+        loadRoutine ??= LoadRoutine();
+        loadSliceWatch.Restart();
+        try
+        {
+            if (!loadRoutine.MoveNext()) loadRoutine = null;
+        }
+        catch (Exception ex)
+        {
+            loadRoutine = null;
+            loadSlicing = false;
+            Logger.Error($"Options.Load failed: {ex}", "Options");
+        }
+    }
+
+    /// <summary>在主线程一次性装载完成（仅在必须立刻拿到选项时调用，绝不在后台线程调用）</summary>
+    public static void LoadNow()
+    {
+        if (IsLoaded) return;
+        if (!loadStarted)
+        {
+            loadStarted = true;
+            loadTotalWatch.Restart();
+        }
+        loadRoutine ??= LoadRoutine();
+        loadSlicing = false;
+        try
+        {
+            while (loadRoutine.MoveNext()) { }
+        }
+        catch (Exception ex)
+        {
+            Logger.Error($"Options.Load failed: {ex}", "Options");
+        }
+        loadRoutine = null;
+        loadSlicing = false;
     }
 
     // 预设
@@ -379,7 +446,6 @@ public static class Options
     public static OptionItem SendRoleDescriptionFirstMeeting;
     public static OptionItem HideGameSettings;
     public static OptionItem DIYGameSettings;
-    public static OptionItem EnableAchievemntObtainer;
 
     // 个性化相关设定
     public static OptionItem SuffixMode;
@@ -472,11 +538,12 @@ public static class Options
             _ => option.GetInt() * 10 - 10
         };
     }
-    public static void Load()
+    public static System.Collections.IEnumerator LoadRoutine()
     {
-        if (IsLoaded) return;
+        if (IsLoaded) yield break;
         OptionSaver.Initialize();
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 预设//9人以上部屋で落ちる現象の対策
         FixSpawnPacketSize = BooleanOptionItem.Create(1_000_200, "FixSpawnPacketSize", false, TabGroup.SystemSettings, true)
             .SetColor(new Color32(255, 255, 0, 255))
@@ -488,19 +555,23 @@ public static class Options
             .SetHeader(true)
             .SetGameMode(CustomGameMode.All);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 游戏模式
         GameMode = StringOptionItem.Create(1, "GameMode", CustomGameModesHelper.AllModes.Select(m => m.ToString()).ToArray(), 0, TabGroup.GameSettings, false)
             .SetHeader(true)
             .SetGameMode(CustomGameMode.All);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         Logger.Msg("Loading Role Options...", "Load Options");
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         #region 职业详细设置
         CustomRoleCounts = new();
         CustomRoleSpawnChances = new();
 
         var sortedRoleInfo = CustomRoleManager.AllRolesInfo.Values.Where(role => role.Hidden == null).OrderBy(role => role.ConfigId);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 各职业的总体设定
         ImpRolesLimitEnabled = BooleanOptionItem.Create(1_000_001, "ImpRolesLimitEnabled", false, TabGroup.ImpostorRoles, false)
             .SetGameMode(CustomGameMode.Standard)
@@ -565,6 +636,7 @@ public static class Options
             .SetGameMode(CustomGameMode.Standard)
             .SetHeader(true);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // GM
         EnableGM = BooleanOptionItem.Create(100, "GM", false, TabGroup.GameSettings, false)
             .SetColor(Utils.GetRoleColor(CustomRoles.GM))
@@ -582,6 +654,7 @@ public static class Options
             .SetColor(new Color32(247, 70, 49, byte.MaxValue));
         }
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // Impostor
         sortedRoleInfo.Where(role => role.CustomRoleType == CustomRoleTypes.Impostor && role.Experimental == setupExpNow).Do(info =>
         {
@@ -596,6 +669,7 @@ public static class Options
             .SetColor(new Color32(140, 255, 255, byte.MaxValue));
         }
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // Crewmate
         sortedRoleInfo.Where(role => role.CustomRoleType == CustomRoleTypes.Crewmate && role.Experimental == setupExpNow).Do(info =>
         {
@@ -610,6 +684,7 @@ public static class Options
             .SetColor(new Color32(255, 171, 27, byte.MaxValue));
         }
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // Neutral
         sortedRoleInfo.Where(role => role.CustomRoleType == CustomRoleTypes.Neutral && role.Experimental == setupExpNow).Do(info =>
         {
@@ -624,6 +699,7 @@ public static class Options
             .SetColor(new Color32(255, 154, 206, byte.MaxValue));
         }
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // Experimental Roles
         if (!setupExpNow)
         {
@@ -631,13 +707,17 @@ public static class Options
             goto StartSetupRoleOptions;
         }
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // Add-Ons
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 通用附加
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(5_100_001, "MenuTitle.Addon.Common", TabGroup.Addons)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(Utils.GetCustomRoleTypeColor(CustomRoleTypes.Addon));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         #region Options of Lover
         SetupAddonOptions(80100, TabGroup.Addons, CustomRoles.Lovers, Rates, false);
         LoverKnowRoles = BooleanOptionItem.Create(80100 + 4, "LoverKnowRoles", true, TabGroup.Addons, false).SetParent(CustomRoleSpawnChances[CustomRoles.Lovers])
@@ -663,7 +743,9 @@ public static class Options
         Workhorse.SetupCustomOption();
         Colorblind.SetupCustomOption();
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 船员专属附加
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(5_100_002, "MenuTitle.Addon.Crew", TabGroup.Addons)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(Utils.GetCustomRoleTypeColor(CustomRoleTypes.Crewmate));
@@ -672,7 +754,9 @@ public static class Options
         Lighter.SetupCustomOption();
         SetupMadmateRoleOptionsToggle(80200);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 内鬼专属附加
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(5_100_003, "MenuTitle.Addon.Imp", TabGroup.Addons)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(Utils.GetCustomRoleTypeColor(CustomRoleTypes.Impostor));
@@ -683,11 +767,15 @@ public static class Options
 
         #endregion
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         Logger.Msg("Loading System Options...", "Load Options");
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         #region 系统设置
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 自动踢出相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(2_100_001, "MenuTitle.AutoKick", TabGroup.SystemSettings)
             .SetGameMode(CustomGameMode.All)
             .SetColor(new Color32(0, 121, 255, byte.MaxValue));
@@ -733,7 +821,9 @@ public static class Options
             .SetGameMode(CustomGameMode.All)
             .SetColor(new Color32(0, 121, 255, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 云服务相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(2_100_002, "MenuTitle.CloudServer", TabGroup.SystemSettings)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(0, 223, 162, byte.MaxValue));
@@ -745,7 +835,9 @@ public static class Options
             .SetValueFormat(OptionFormat.Players)
             .SetColor(new Color32(0, 223, 162, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 游戏信息相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(2_100_003, "MenuTitle.GameInfo", TabGroup.SystemSettings)
             .SetGameMode(CustomGameMode.All)
             .SetColor(new Color32(246, 250, 112, byte.MaxValue));
@@ -767,11 +859,10 @@ public static class Options
         DIYGameSettings = BooleanOptionItem.Create(2_002_006, "DIYGameSettings", false, TabGroup.SystemSettings, false)
             .SetGameMode(CustomGameMode.All)
             .SetColor(new Color32(246, 250, 112, byte.MaxValue));
-        EnableAchievemntObtainer = BooleanOptionItem.Create(2_002_007, "EnableAchievementObtainer", true, TabGroup.SystemSettings, false)
-            .SetGameMode(CustomGameMode.All)
-            .SetColor(new Color32(246, 250, 112, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 个性化相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(2_100_004, "MenuTitle.Personality", TabGroup.SystemSettings)
             .SetGameMode(CustomGameMode.All)
             .SetColor(new Color32(255, 0, 96, byte.MaxValue));
@@ -798,7 +889,9 @@ public static class Options
             .SetGameMode(CustomGameMode.All)
             .SetColor(new Color32(255, 0, 96, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 高级设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(2_100_005, "MenuTitle.Advanced", TabGroup.SystemSettings)
             .SetGameMode(CustomGameMode.All)
             .SetColor(new Color32(147, 118, 224, byte.MaxValue));
@@ -830,14 +923,19 @@ public static class Options
 
         #endregion 
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         Logger.Msg("Loading Game Options...", "Load Options");
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         #region 游戏设置
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 游戏模式
         CustomGameModesHelper.AllModes.ToList().ForEach(m => m.GetModeInfo()?.OptionCreator?.Invoke());
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 驱逐相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(3_100_001, "MenuTitle.Ejections", TabGroup.GameSettings)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(255, 238, 232, byte.MaxValue));
@@ -856,7 +954,9 @@ public static class Options
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(255, 238, 232, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 禁用相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(3_100_002, "MenuTitle.Disable", TabGroup.GameSettings)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(255, 153, 153, byte.MaxValue));
@@ -872,6 +972,7 @@ public static class Options
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(255, 153, 153, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 禁用任务
         DisableTasks = BooleanOptionItem.Create(3_002_001, "DisableTasks", false, TabGroup.GameSettings, false)
             .SetGameMode(CustomGameMode.Standard)
@@ -901,6 +1002,7 @@ public static class Options
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(255, 153, 153, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 禁用设备
         DisableDevices = BooleanOptionItem.Create(3_004_001, "DisableDevices", false, TabGroup.GameSettings, false)
             .SetColor(new Color32(255, 153, 153, byte.MaxValue))
@@ -950,11 +1052,14 @@ public static class Options
         DisableDevicesIgnoreAfterAnyoneDied = BooleanOptionItem.Create(3_005_005, "IgnoreAfterAnyoneDied", false, TabGroup.GameSettings, false).SetParent(DisableDevicesIgnoreConditions)
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 会议相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(3_100_003, "MenuTitle.Meeting", TabGroup.GameSettings)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(147, 241, 240, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 会议限制次数
         SyncButtonMode = BooleanOptionItem.Create(3_010_001, "SyncButtonMode", false, TabGroup.GameSettings, false)
             .SetHeader(true)
@@ -964,6 +1069,7 @@ public static class Options
             .SetValueFormat(OptionFormat.Times)
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 全员存活时的会议时间
         AllAliveMeeting = BooleanOptionItem.Create(3_011_001, "AllAliveMeeting", false, TabGroup.GameSettings, false)
             .SetGameMode(CustomGameMode.Standard)
@@ -971,6 +1077,7 @@ public static class Options
         AllAliveMeetingTime = FloatOptionItem.Create(3_011_002, "AllAliveMeetingTime", new(1f, 300f, 1f), 10f, TabGroup.GameSettings, false).SetParent(AllAliveMeeting)
             .SetValueFormat(OptionFormat.Seconds);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 附加紧急会议
         AdditionalEmergencyCooldown = BooleanOptionItem.Create(3_012_001, "AdditionalEmergencyCooldown", false, TabGroup.GameSettings, false)
             .SetGameMode(CustomGameMode.Standard)
@@ -982,11 +1089,13 @@ public static class Options
             .SetGameMode(CustomGameMode.Standard)
             .SetValueFormat(OptionFormat.Seconds);
         
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 指令类职业技能消息
         RoleCommandNoNotify = BooleanOptionItem.Create(3_013_008, "RoleCommandNoNotify", false, TabGroup.GameSettings, false)
             .SetColor(new Color32(147, 241, 240, byte.MaxValue))
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 投票相关设定
         VoteMode = BooleanOptionItem.Create(3_013_001, "VoteMode", false, TabGroup.GameSettings, false)
             .SetColor(new Color32(147, 241, 240, byte.MaxValue))
@@ -1004,11 +1113,14 @@ public static class Options
         WhenTie = StringOptionItem.Create(3_013_007, "WhenTie", tieModes, 0, TabGroup.GameSettings, false).SetParent(VoteMode)
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 破坏相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(3_100_004, "MenuTitle.Sabotage", TabGroup.GameSettings)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(241, 212, 227, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 通讯破坏小黑人
         CommsCamouflage = BooleanOptionItem.Create(3_020_001, "CommsCamouflage", false, TabGroup.GameSettings, false)
             .SetGameMode(CustomGameMode.Standard)
@@ -1017,6 +1129,7 @@ public static class Options
         DisableReportWhenCC = BooleanOptionItem.Create(3_020_002, "DisableReportWhenCC", false, TabGroup.GameSettings, false).SetParent(CommsCamouflage)
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 破坏时间设定
         SabotageTimeControl = BooleanOptionItem.Create(3_021_001, "SabotageTimeControl", false, TabGroup.GameSettings, false)
             .SetColor(new Color32(241, 212, 227, byte.MaxValue))
@@ -1034,6 +1147,7 @@ public static class Options
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 停电特殊设定（飞艇）
         LightsOutSpecialSettings = BooleanOptionItem.Create(3_022_001, "LightsOutSpecialSettings", false, TabGroup.GameSettings, false)
             .SetColor(new Color32(241, 212, 227, byte.MaxValue))
@@ -1047,6 +1161,7 @@ public static class Options
         BlockDisturbancesToSwitches = BooleanOptionItem.Create(3_022_005, "BlockDisturbancesToSwitches", false, TabGroup.GameSettings, false).SetParent(LightsOutSpecialSettings)
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 修改破坏冷却时间
         ModifySabotageCooldown = BooleanOptionItem.Create(3_023_001, "ModifySabotageCooldown", false, TabGroup.GameSettings, false)
             .SetColor(new Color32(241, 212, 227, byte.MaxValue))
@@ -1055,7 +1170,9 @@ public static class Options
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 地图相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(3_100_005, "MenuTitle.Map", TabGroup.GameSettings)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(85, 170, 255, byte.MaxValue));
@@ -1074,11 +1191,14 @@ public static class Options
             .SetColor(new Color32(85, 170, 255, byte.MaxValue));
         RandomSpawn.SetupCustomOption(3_031_000);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 其它设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(3_100_007, "MenuTitle.Other", TabGroup.GameSettings)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(193, 255, 209, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 随机地图模式
         RandomMapsMode = BooleanOptionItem.Create(3_040_001, "RandomMapsMode", false, TabGroup.GameSettings, false)
             .SetHeader(true)
@@ -1090,6 +1210,7 @@ public static class Options
         AddedTheAirShip = BooleanOptionItem.Create(3_040_006, "AddedTheAirShip", false, TabGroup.GameSettings, false).SetParent(RandomMapsMode);
         AddedTheFungle = BooleanOptionItem.Create(3_040_007, "AddedTheFungle", false, TabGroup.GameSettings, false).SetParent(RandomMapsMode);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 梯子摔死
         LadderDeath = BooleanOptionItem.Create(3_042_001, "LadderDeath", false, TabGroup.GameSettings, false)
             .SetGameMode(CustomGameMode.Standard)
@@ -1097,22 +1218,26 @@ public static class Options
         LadderDeathChance = StringOptionItem.Create(3_042_002, "LadderDeathChance", Rates[1..], 0, TabGroup.GameSettings, false).SetParent(LadderDeath)
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 修正首刀时间
         FixFirstKillCooldown = BooleanOptionItem.Create(3_043_001, "FixFirstKillCooldown", true, TabGroup.GameSettings, false)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(193, 255, 209, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 首刀保护
         ShieldPersonDiedFirst = BooleanOptionItem.Create(3_044_001, "ShieldPersonDiedFirst", false, TabGroup.GameSettings, false)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(193, 255, 209, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 杀戮闪烁持续
         KillFlashDuration = FloatOptionItem.Create(3_045_001, "KillFlashDuration", new(0.1f, 0.45f, 0.05f), 0.3f, TabGroup.GameSettings, false)
             .SetColor(new Color32(193, 255, 209, byte.MaxValue))
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.Standard);
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 邪恶人数指令（/cec、/kc、/gs）
         EnableEvilCount = BooleanOptionItem.Create(3_041_001, "EnableEvilCount", false, TabGroup.GameSettings, false)
             .SetGameMode(CustomGameMode.Standard)
@@ -1121,18 +1246,27 @@ public static class Options
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(193, 255, 209, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 轮抽选角
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // EnableRoleDraftMode = BooleanOptionItem.Create(3_046_001, "EnableRoleDraftMode", false, TabGroup.GameSettings, false)
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         //     .SetGameMode(CustomGameMode.Standard)
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         //     .SetColor(new Color32(193, 255, 209, byte.MaxValue));
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // ShowSelectedRoles = BooleanOptionItem.Create(3_046_002, "ShowSelectedRoles", true, TabGroup.GameSettings, false).SetParent(EnableRoleDraftMode)
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         //     .SetGameMode(CustomGameMode.RoleDraft)
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 幽灵相关设定
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         TextOptionItem.Create(3_100_008, "MenuTitle.Ghost", TabGroup.GameSettings)
             .SetGameMode(CustomGameMode.Standard)
             .SetColor(new Color32(217, 218, 255, byte.MaxValue));
 
+        if (loadSlicing && loadSliceWatch.ElapsedMilliseconds >= LoadSliceMs) yield return null;
         // 幽灵设置
         GhostIgnoreTasks = BooleanOptionItem.Create(3_050_001, "GhostIgnoreTasks", false, TabGroup.GameSettings, false)
             .SetGameMode(CustomGameMode.Standard)
@@ -1156,7 +1290,8 @@ public static class Options
         OptionSaver.Load();
 
         IsLoaded = true;
-        Logger.Msg("All Mod Options Loaded!", "Load Options");
+        loadSlicing = false;
+        Logger.Msg($"All Mod Options Loaded! ({loadTotalWatch.ElapsedMilliseconds}ms)", "Load Options");
     }
 
     public static void SetupAddonOptions(int id, TabGroup tab, CustomRoles role, CustomGameMode customGameMode = CustomGameMode.Standard)

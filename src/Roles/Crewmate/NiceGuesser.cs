@@ -1,7 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
 using TONX.Roles.Core.Interfaces;
-using TONX.Modules.Achievements.Crewmate;
 using static TONX.GuesserHelper;
 
 namespace TONX.Roles.Crewmate;
@@ -78,7 +77,6 @@ public sealed class NiceGuesser : RoleBase, IMeetingButton, IGuesser
         if (!PendingCorrectGuess || LastCorrectTargetId != targetId) return;
         PendingCorrectGuess = false;
         ConsecutiveCorrectGuesses++;
-        NiceGuesserCorrectKill.Trigger(Player);
     }
     public override void OverrideNameAsSeer(PlayerControl seen, ref string nameText, bool isForMeeting = false)
     {

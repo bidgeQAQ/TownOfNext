@@ -1,7 +1,6 @@
 using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 using TONX.Roles.Core.Interfaces;
 using TONX.Roles.AddOns.Common;
 using TONX.Roles.AddOns.Impostor;
@@ -86,7 +85,7 @@ public sealed class Swapper : RoleBase, IMeetingButton
             || voteResult.Exiled?.Object?.GetCustomRole().IsImpostorTeam() != true
             || SpecialMeetingManager.GetActiveSpecialMeeting() != null
             || TicketsStealer.IsEnable
-            || Main.AllPlayerControls.Any(pc => pc.Is(CustomRoles.Zombie) || pc.Is(CustomRoles.Dictator))) return;
+            || Main.AllPlayerControls.Any(pc => pc.Is(CustomRoles.Zombie))) return;
         var swaps = manager.SwappedPlayers.Where(s =>
             Utils.GetPlayerById(s.Target1)?.IsAlive() == true
             && Utils.GetPlayerById(s.Target2)?.IsAlive() == true).ToArray();
@@ -196,7 +195,7 @@ public sealed class Swapper : RoleBase, IMeetingButton
 
             Targets.Add(target.PlayerId);
             Logger.Info($"{Player.GetNameWithRole()} => Swap {target.GetNameWithRole()}({Targets.Count})", "Swapper");
-            if (Targets.Count == 2) SwapperVoteSwap.Trigger(Player);
+            if (Targets.Count == 2)  { };
             
             SendRpc();
 

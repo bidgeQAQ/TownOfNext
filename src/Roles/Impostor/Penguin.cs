@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -135,7 +134,6 @@ class Penguin : RoleBase, IImpostor
             }
             RecordLongDragKill();
             RemoveVictim();
-            PenguinDragKill.Trigger(Player);
             return true;
         }
         info.DoKill = false;
@@ -171,7 +169,6 @@ class Penguin : RoleBase, IImpostor
         {
             RecordLongDragKill();
             Player.RpcMurderPlayer(AbductVictim);
-            PenguinDragKill.Trigger(Player);
         }
         if (MeetingKill)
         {
@@ -179,7 +176,6 @@ class Penguin : RoleBase, IImpostor
             if (AbductVictim == null) return;
             RecordLongDragKill();
             Player.RpcMurderPlayer(AbductVictim);
-            PenguinDragKill.Trigger(Player);
             RemoveVictim();
         }
     }

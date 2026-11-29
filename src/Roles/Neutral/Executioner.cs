@@ -1,4 +1,4 @@
-using AmongUs.GameOptions;
+﻿using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
 using TONX.Roles.Core.Interfaces;
@@ -60,7 +60,7 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
     private bool TargetExiled;
     public static readonly CustomRoles[] ChangeRoles =
     {
-            CustomRoles.Crewmate, CustomRoles.Jester, CustomRoles.Opportunist,
+            CustomRoles.Crewmate, CustomRoles.Jester,
     };
 
     private static void SetupOptionItem()

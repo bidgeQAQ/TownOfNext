@@ -1,6 +1,5 @@
-using AmongUs.GameOptions;
+﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class FortuneTeller : RoleBase
@@ -88,29 +87,21 @@ public sealed class FortuneTeller : RoleBase
         {
             string text = votedFor.GetCustomRole() switch
             {
-                CustomRoles.TimeThief or
-                CustomRoles.AntiAdminer or
                 CustomRoles.SuperStar or
                 CustomRoles.Mayor or
                 CustomRoles.Snitch or
-                CustomRoles.Deceiver or
-                CustomRoles.God or
                 CustomRoles.JudgeTONX or
                 CustomRoles.Observer or
                 CustomRoles.DoveOfPeace or
-                CustomRoles.Messenger or
                 CustomRoles.Insider or
                 CustomRoles.Collator
                 => "HideMsg",
 
-                CustomRoles.Miner or
-                CustomRoles.Scavenger or
                 CustomRoles.Luckey or
                 CustomRoles.LazyGuy or
                 CustomRoles.Repairman or
                 CustomRoles.Jackal or
                 CustomRoles.Sidekick or
-                CustomRoles.Mario or
                 CustomRoles.Cleaner or
                 CustomRoles.CrewPostor or
                 CustomRoles.Penguin
@@ -123,8 +114,6 @@ public sealed class FortuneTeller : RoleBase
                 CustomRoles.SpeedBooster or
                 CustomRoles.Sheriff or
                 CustomRoles.Arsonist or
-                CustomRoles.Innocent or
-                CustomRoles.Hater or
                 CustomRoles.Greedy
                 => "Impulse",
 
@@ -133,21 +122,14 @@ public sealed class FortuneTeller : RoleBase
                 CustomRoles.Escapist or
                 CustomRoles.Sniper or
                 CustomRoles.Vigilante or
-                CustomRoles.Bodyguard or
-                CustomRoles.Opportunist or
-                CustomRoles.Pelican or
                 CustomRoles.SoulCatcher or
                 CustomRoles.Stealth
                 => "Weirdo",
 
                 CustomRoles.EvilGuesser or
                 CustomRoles.Bomber or
-                CustomRoles.Capitalist or
                 CustomRoles.NiceGuesser or
                 CustomRoles.Grenadier or
-                CustomRoles.Terrorist or
-                CustomRoles.Revolutionist or
-                CustomRoles.Demon or
                 CustomRoles.Eraser or
                 CustomRoles.PlagueDoctor or
                 CustomRoles.Doomsayer or
@@ -157,7 +139,6 @@ public sealed class FortuneTeller : RoleBase
 
                 CustomRoles.Warlock or
                 CustomRoles.Hacker or
-                CustomRoles.Mafia or
                 CustomRoles.Doctor or
                 CustomRoles.Transporter or
                 CustomRoles.Veteran or
@@ -177,30 +158,21 @@ public sealed class FortuneTeller : RoleBase
                 CustomRoles.Executioner or
                 CustomRoles.BallLightning or
                 CustomRoles.Workaholic or
-                CustomRoles.Provocateur or
-                CustomRoles.SchrodingerCat or
-                CustomRoles.Shifter
+                CustomRoles.SchrodingerCat
                 => "Incomprehensible",
 
                 CustomRoles.Fireworker or
                 CustomRoles.EvilTracker or
-                CustomRoles.Gangster or
-                CustomRoles.Dictator or
                 CustomRoles.Celebrity or
-                CustomRoles.Collector or
-                CustomRoles.Sunnyboy or
-                CustomRoles.Bard or
-                CustomRoles.Follower
+                CustomRoles.Bard
                 => "Enthusiasm",
 
-                CustomRoles.BoobyTrap or
                 CustomRoles.Zombie or
                 CustomRoles.Mare or
                 CustomRoles.DetectiveTONX or
                 CustomRoles.TimeManager or
                 CustomRoles.Jester or
                 CustomRoles.Medic or
-                CustomRoles.Stalker or
                 CustomRoles.CursedWolf or
                 CustomRoles.Butcher or
                 CustomRoles.Hangman or
@@ -208,12 +180,9 @@ public sealed class FortuneTeller : RoleBase
                 => "Disturbed",
 
                 CustomRoles.Glitch or
-                CustomRoles.Concealer or
-                CustomRoles.Swooper
+                CustomRoles.Concealer
                 => "Glitch",
 
-                CustomRoles.Succubus
-                => "Love",
 
                 _ => "None",
             };
@@ -221,7 +190,6 @@ public sealed class FortuneTeller : RoleBase
         }
 
         ShowMsg(GetString("FortuneTellerCheck") + "\n" + msg + "\n\n" + string.Format(GetString("FortuneTellerCheckLimit"), CheckLimit) + GetString("SkillDoneAndYouCanVoteNormallyNow"));
-        FortuneTellerDivine.Trigger(Player);
 
         return false;
 

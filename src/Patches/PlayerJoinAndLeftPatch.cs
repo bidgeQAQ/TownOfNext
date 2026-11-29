@@ -10,7 +10,7 @@ class OnGameJoinedPatch
 {
     public static void Postfix(AmongUsClient __instance)
     {
-        while (!Options.IsLoaded) Task.Delay(1);
+        Options.LoadNow(); // 主线程同步补完装载（旧写法 Task.Delay 未 await，是热循环）
 
         Logger.Info($"{__instance.GameId} 加入房间", "OnGameJoined");
         Main.playerVersion = new ();
@@ -25,18 +25,7 @@ class OnGameJoinedPatch
         GameStates.InGame = false;
         ErrorText.Instance.Clear();
         ServerAddManager.SetServerName(HttpMatchmakerManagerPatch.CurrentGameRegion ?? null);
-        TONX.Modules.Achievements.Core.CustomAchievementDataManager.SetLocalFriendCode(EOSManager.Instance?.friendCode);
-        TONX.Modules.Achievements.Core.AchievementRoomSyncService.ResetSession();
-        TONX.Modules.Achievements.Core.AchievementManager.OnLocalJoined();
         if (AmongUsClient.Instance.AmHost)
-        {
-            _ = new LateTask(() =>
-            {
-                _ = TONX.Modules.Achievements.Core.AchievementRoomSyncService.SyncRoomAsync();
-            }, 1f, "InitialAchievementRoomSync");
-        }
-
-        if (AmongUsClient.Instance.AmHost) //以下、ホストのみ実行
         {
             GameStartManagerPatch.GameStartManagerUpdatePatch.exitTimer = -1;
             Main.DoBlockNameChange = false;
@@ -90,12 +79,13 @@ class OnPlayerJoinedPatch
     public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData client)
     {
         Logger.Info($"{client.PlayerName}(ClientID:{client.Id}/FriendCode:{client.FriendCode}) 加入房间", "Session");
-        if (AmongUsClient.Instance.AmHost && client.FriendCode == "" && Options.KickPlayerFriendCodeNotExist.GetBool())
-        {
-            Utils.KickPlayer(client.Id, false, "NotLogin");
-            RPC.NotificationPop(string.Format(GetString("Message.KickedByNoFriendCode"), client.PlayerName));
-            Logger.Info($"フレンドコードがないプレイヤーを{client?.PlayerName}をキックしました。", "Kick");
-        }
+        //if (AmongUsClient.Instance.AmHost && client.FriendCode == "" && Options.KickPlayerFriendCodeNotExist.GetBool())
+        //{
+        //    Utils.KickPlayer(client.Id, false, "NotLogin");
+        //    RPC.NotificationPop(string.Format(GetString("Message.KickedByNoFriendCode"), client.PlayerName));
+        //    Logger.Info($"フレンドコードがないプレイヤーを{client?.PlayerName}をキックしました。", "Kick");
+        //}
+        // 保留没有房间代码的角色提出功能。
         if (AmongUsClient.Instance.AmHost && client.PlatformData.Platform == Platforms.Android && Options.KickAndroidPlayer.GetBool())
         {
             Utils.KickPlayer(client.Id, false, "Andriod");
@@ -106,7 +96,7 @@ class OnPlayerJoinedPatch
         if (DestroyableSingleton<FriendsListManager>.Instance.IsPlayerBlockedUsername(client.FriendCode) && AmongUsClient.Instance.AmHost)
         {
             Utils.KickPlayer(client.Id, true, "BanList");
-            Logger.Info($"ブロック済みのプレイヤー{client?.PlayerName}({client.FriendCode})をBANしました。", "BAN");
+            Logger.Info($"已封禁被屏蔽的玩家:{client?.PlayerName}({client.FriendCode})", "BAN");
         }
         BanManager.CheckBanPlayer(client);
         BanManager.CheckDenyNamePlayer(client);
@@ -114,12 +104,22 @@ class OnPlayerJoinedPatch
 
         if (AmongUsClient.Instance.AmHost)
         {
+            var joinedId = client.Id;
+            var joinedName = client.PlayerName;
+            _ = new LateTask(() =>
+            {
+                if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+                var cd = Utils.GetClientById(joinedId);
+                if (cd == null || cd.Character == null || cd.Character.Data == null || cd.Character.Data.Disconnected) return;
+                if (Main.playerVersion.ContainsKey(joinedId)) return;
+                Logger.Warn($"{joinedName}(ClientId:{joinedId}) 未响应模组握手，判定为非模组客户端，已踢出", "NonModKick");
+                RPC.NotificationPop(string.Format(GetString("KickBecauseDiffrentVersionOrMod"), joinedName));
+                Utils.KickPlayer(joinedId, false, "ModVersionIncorrect");
+            }, 10f, "KickNonModClient");
             Main.SayStartTimes.Remove(client.Id);
             Main.SayBanwordsTimes.Remove(client.Id);
             // if (Main.NewLobby && Options.ShareLobby.GetBool()) Cloud.ShareLobby();
         }
-
-        TONX.Modules.Achievements.Core.AchievementManager.OnPlayerJoined(client.FriendCode);
     }
 }
 [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnPlayerLeft))]
@@ -153,23 +153,20 @@ class OnPlayerLeftPatch
             if (data == null)
             {
                 isFailure = true;
-                Logger.Warn("退出者のClientDataがnull", nameof(OnPlayerLeftPatch));
+                Logger.Warn("退出者的ClientData为null", nameof(OnPlayerLeftPatch));
             }
             else if (data.Character == null)
             {
                 isFailure = true;
-                Logger.Warn("退出者のPlayerControlがnull", nameof(OnPlayerLeftPatch));
+                Logger.Warn("退出者的PlayerControl为null", nameof(OnPlayerLeftPatch));
             }
             else if (data.Character.Data == null)
             {
                 isFailure = true;
-                Logger.Warn("退出者のPlayerInfoがnull", nameof(OnPlayerLeftPatch));
+                Logger.Warn("退出者的PlayerInfo为null", nameof(OnPlayerLeftPatch));
             }
             else
             {
-                if (AmongUsClient.Instance.AmHost && !string.IsNullOrEmpty(data.FriendCode))
-                    TONX.Modules.Achievements.Core.AchievementRoomSyncService.ForgetPlayer(data.FriendCode);
-
                 if (GameStates.IsInGame)
                 {
                     if (data.Character.Is(CustomRoles.Lovers) && !data.Character.Data.IsDead)
@@ -189,7 +186,7 @@ class OnPlayerLeftPatch
                     PlayerGameOptionsSender.RemoveSender(data.Character);
                 }
                 Main.playerVersion.Remove(data.Id);
-                Logger.Info($"{data.PlayerName}(ClientID:{data.Id})が切断(理由:{reason}, ping:{AmongUsClient.Instance.Ping})", "Session");
+                Logger.Info($"{data.PlayerName}(ClientID:{data.Id})的切断(理由:{reason}, ping:{AmongUsClient.Instance.Ping})", "Session");
             }
 
             Main.playerVersion.Remove(data.Id);
@@ -226,14 +223,14 @@ class OnPlayerLeftPatch
         }
         catch (Exception e)
         {
-            Logger.Warn("切断処理中に例外が発生", nameof(OnPlayerLeftPatch));
+            Logger.Warn("Error:", nameof(OnPlayerLeftPatch));
             Logger.Exception(e, nameof(OnPlayerLeftPatch));
             isFailure = true;
         }
 
         if (isFailure)
         {
-            Logger.Warn($"正常に完了しなかった切断 - 名前:{(data == null || data.PlayerName == null ? "(不明)" : data.PlayerName)}, 理由:{reason}, ping:{AmongUsClient.Instance.Ping}", "Session");
+            Logger.Warn($"断开连接未正常完成 - 名称:{(data == null || data.PlayerName == null ? "(不明)" : data.PlayerName)}, 理由:{reason}, ping:{AmongUsClient.Instance.Ping}", "Session");
             ErrorText.Instance.AddError(AmongUsClient.Instance.GameState is InnerNetClient.GameStates.Started ? ErrorCode.OnPlayerLeftPostfixFailedInGame : ErrorCode.OnPlayerLeftPostfixFailedInLobby);
         }
     }

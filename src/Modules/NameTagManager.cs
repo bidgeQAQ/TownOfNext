@@ -44,15 +44,7 @@ public static class NameTagManager
     public static void ApplyFor(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || player == null) return;
-        // 无自定义名牌的玩家通常无需重新广播；但若原名字含有已卸下的成就头衔，
-        // 仍要走基础名字重建路径，以清掉旧前缀。
-        bool hasOldAchievementTitle = TONX.Modules.Achievements.Core.AchievementRegistry.GetAll()
-            .Any(achievement => !string.IsNullOrEmpty(achievement.Name) &&
-                                player.name.Contains($"[{GetString(achievement.Name)}]", StringComparison.Ordinal));
-        if (!player.AmOwner
-            && !AllNameTags.ContainsKey(player.FriendCode)
-            && TONX.Modules.Achievements.Core.AchievementTitleService.GetWearedTitleId(player.FriendCode) <= 0
-            && !hasOldAchievementTitle)
+        if (!player.AmOwner && !AllNameTags.ContainsKey(player.FriendCode))
             return;
 
         string name = player.GetTrueName();

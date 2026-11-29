@@ -62,11 +62,11 @@ public class ModUpdater
     {
         CustomPopup.Init();
 
-        if (!isChecked && firstStart)
-        {
-            CustomPopup.Show(GetString("updateCheckPopupTitle"), GetString("PleaseWait"), null);
-            CheckForUpdate();
-        }
+        // 更新检查已整体移除：不弹“请等待”，避免异步检查提前返回后弹窗永久停留
+        isChecked = true;
+        hasUpdate = false;
+        forceUpdate = false;
+        isBroken = false;
         SetUpdateButtonStatus();
 
         firstStart = false;
@@ -83,14 +83,27 @@ public class ModUpdater
     public static void Retry()
     {
         retried++;
-        CustomPopup.Show(GetString("updateCheckPopupTitle"), GetString("PleaseWait"), null);
-        _ = new LateTask(CheckForUpdate, 0.3f, "Retry Check Update");
+        // 不再弹“请等待”：直接视为已是最新
+        isChecked = true;
+        hasUpdate = false;
+        forceUpdate = false;
+        isBroken = false;
+        SetUpdateButtonStatus();
     }
     public static async void CheckForUpdate()
     {
+        // 更新检查已移除：不联网、不删除文件，直接视为“已是最新”
+        isChecked = true;
+        hasUpdate = false;
+        forceUpdate = false;
+        isBroken = false;
+        SetUpdateButtonStatus();
+        return;
+#pragma warning disable CS0162
         isChecked = false;
 #if Windows
         DeleteOldFiles();
+#pragma warning restore CS0162
 
         foreach (var url in GetInfoFileUrlList())
         {
@@ -222,6 +235,10 @@ public class ModUpdater
     }
     public static void DeleteOldFiles()
     {
+        // 危险逻辑停用：它会删除 plugins 目录下除 TONX.dll 外的所有 dll（曾删掉 TheOtherUs.dll）
+#pragma warning disable CS0162
+        return;
+#pragma warning restore CS0162
         try
         {
             foreach (var path in Directory.EnumerateFiles(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "*.*"))
@@ -242,6 +259,9 @@ public class ModUpdater
 
     public static void StartUpdate(string url = "waitToSelect")
     {
+#pragma warning disable CS0162
+        return;
+#pragma warning restore CS0162
         if (url == "waitToSelect")
         {
             CustomPopup.Show(GetString("updatePopupTitle"), GetString("updateChoseSource"), new()
@@ -329,7 +349,7 @@ public class ModUpdater
 
 #endif
 
-    public static async void RecordVisit() => await CountAsVisit();
+    public static void RecordVisit() { /* 访问统计已移除 */ }
     private static async Task<bool> CountAsVisit()
     {
         try
@@ -343,9 +363,9 @@ public class ModUpdater
             return false;
         }
     }
-    public static async void UpdateVisitCount()
+    public static void UpdateVisitCount()
     {
-        visit_count = await GetVisitCount();
+        visit_count = 0;
         new LateTask(VersionShowerStartPatch.UpdateVersionShowerText, 0f, "UpdateVisitCount"); // 利用LateTask使UI相关操作在主线程进行
     }
     private static async Task<int> GetVisitCount()

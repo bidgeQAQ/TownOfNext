@@ -1,7 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -97,7 +96,7 @@ public sealed class BallLightning : RoleBase, IImpostor
             {
                 var added = Ghosts.TryAdd(target.PlayerId, killer.PlayerId);
                 (killer.GetRoleClass() as BallLightning)?.SendRPC();
-                if (added && killer.GetRoleClass() is BallLightning) BallLightningQuantum.Trigger(killer);
+                if (added && killer.GetRoleClass() is BallLightning)  { };
                 if (!killer.inVent) killer.RpcProtectedMurderPlayer(killer);
                 Utils.NotifyRoles();
                 Logger.Info($"{target.GetNameWithRole()} 转化为量子幽灵", "BallLightning.StartConvertCountDown");

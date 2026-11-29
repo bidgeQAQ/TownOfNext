@@ -1,4 +1,4 @@
-using AmongUs.Data;
+﻿using AmongUs.Data;
 using TONX.Attributes;
 using TONX.Modules;
 using TONX.Roles.Neutral;
@@ -94,7 +94,7 @@ static partial class ExileControllerWrapUpPatch
                 roleClass.OnExileWrapUp(exiled, ref DecidedWinner);
             }
 
-            if (CustomWinnerHolder.WinnerTeam != CustomWinner.Terrorist) PlayerState.GetByPlayerId(exiled.PlayerId).SetDead();
+            PlayerState.GetByPlayerId(exiled.PlayerId).SetDead();
         }
 
         foreach (var pc in Main.AllPlayerControls)

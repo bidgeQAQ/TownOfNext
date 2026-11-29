@@ -1,6 +1,5 @@
 using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -126,7 +125,7 @@ public sealed class Fireworker : RoleBase, IImpostor
                         }
                     }
                     if (blastKills > MaxBlastKills) MaxBlastKills = blastKills;
-                    if (blastKills > 0) FireworkerBombKill.Trigger(Player);
+                    if (blastKills > 0)  { };
                     if (suicide)
                     {
                         var totalAlive = Main.AllAlivePlayerControls.Count();

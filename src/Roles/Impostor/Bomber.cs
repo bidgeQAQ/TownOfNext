@@ -1,6 +1,5 @@
 using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -78,7 +77,7 @@ public sealed class Bomber : RoleBase, IImpostor
             blastKills++;
         }
         if (blastKills > MaxBlastKills) MaxBlastKills = blastKills;
-        if (blastKills > 0) BomberExplosionKill.Trigger(Player);
+        if (blastKills > 0)  { };
         new LateTask(() =>
         {
             //自分が最後の生き残りの場合は勝利のために死なない

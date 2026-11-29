@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using TONX.Roles.Crewmate;
 using static TONX.GuesserHelper;
@@ -106,7 +105,6 @@ public sealed class EvilGuesser : RoleBase, IImpostor, IMeetingButton, IGuesser
                 ConsecutiveCorrectGuesses++;
                 if (ConsecutiveCorrectGuesses > MaxConsecutiveCorrectGuesses)
                     MaxConsecutiveCorrectGuesses = ConsecutiveCorrectGuesses;
-                EvilGuesserCorrectGuess.Trigger(Player);
             }
         }
         return true;

@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class Paranoia : RoleBase
@@ -75,7 +74,6 @@ public sealed class Paranoia : RoleBase
                 if (GameStates.IsMeeting)
                 {
                     FakeReportMeetingPending = true;
-                    ParanoiaFakeReport.Trigger(Player);
                 }
             }, 0.1f, "ParanoiaPortableButton");
 

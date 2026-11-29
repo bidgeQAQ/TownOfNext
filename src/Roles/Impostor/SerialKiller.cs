@@ -1,5 +1,4 @@
 using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -67,7 +66,6 @@ public sealed class SerialKiller : RoleBase, IImpostor
         if (!info.IsSuicide)
         {
             Kills++;
-            SerialKillerKill.Trigger(Player);
         }
     }
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)

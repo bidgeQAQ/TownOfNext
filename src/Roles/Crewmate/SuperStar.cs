@@ -1,5 +1,4 @@
-﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Crewmate;
+using AmongUs.GameOptions;
 using UnityEngine;
 
 namespace TONX.Roles.Crewmate;
@@ -54,8 +53,6 @@ public sealed class SuperStar : RoleBase
             pc != killer &&
             Vector2.Distance(pc.GetTruePosition(), target.GetTruePosition()) < 2f
             );
-        if (blocked && !info.IsSuicide && blockedAttacks.Add(info))
-            StarProtected.Trigger(Player);
         return !blocked;
     }
     public static bool KnowTargetRoleColor(PlayerControl target, bool isMeeting)

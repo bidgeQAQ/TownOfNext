@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using static TONX.Options;
 
 namespace TONX.Roles.AddOns;
@@ -29,20 +29,17 @@ public class AddOnsAssignData
     {
         if (role is CustomRoles.Lighter && (!pc.GetCustomRole().IsCrewmate() || pc.Is(CustomRoles.Bewilder))) return false;
         if (role is CustomRoles.Bewilder && (pc.GetCustomRole().IsImpostor() || pc.Is(CustomRoles.Lighter))) return false;
-        if (role is CustomRoles.Neptune && (pc.Is(CustomRoles.Lovers) || pc.Is(CustomRoles.Hater))) return false;
+        if (role is CustomRoles.Neptune && pc.Is(CustomRoles.Lovers)) return false;
         if (role is CustomRoles.Madmate && !Utils.CanBeMadmate(pc)) return false;
         if (role is CustomRoles.Oblivious && (pc.Is(CustomRoles.DetectiveTONX) || pc.Is(CustomRoles.Cleaner) || pc.Is(CustomRoles.Mortician) || pc.Is(CustomRoles.Medium))) return false;
         if (role is CustomRoles.Fool && pc.Is(CustomRoles.Repairman)) return false;
-        if (role is CustomRoles.Tiebreaker && pc.Is(CustomRoles.Dictator)) return false;
         if (role is CustomRoles.YouTuber && (!pc.GetCustomRole().IsCrewmate() || pc.Is(CustomRoles.Madmate) || pc.Is(CustomRoles.Sheriff))) return false;
         if (role is CustomRoles.Egoist && (pc.GetCustomRole().IsNeutral() || pc.Is(CustomRoles.Madmate))) return false;
         if (role is CustomRoles.TicketsStealer or CustomRoles.Mimic && !pc.GetCustomRole().IsImpostor()) return false;
-        if (role is CustomRoles.TicketsStealer && (pc.Is(CustomRoles.Bomber) || pc.Is(CustomRoles.BoobyTrap) || pc.Is(CustomRoles.Capitalist))) return false;
-        if (role is CustomRoles.Mimic && pc.Is(CustomRoles.Mafia)) return false;
+        if (role is CustomRoles.TicketsStealer && pc.Is(CustomRoles.Bomber)) return false;
         if (role is CustomRoles.Schizophrenic && ((!pc.GetCustomRole().IsImpostor() && !pc.GetCustomRole().IsCrewmate()) || pc.Is(CustomRoles.Madmate))) return false;
         if (role is CustomRoles.Seer && pc.Is(CustomRoles.Mortician)) return false;
         if (role is CustomRoles.Reach && !pc.CanUseKillButton()) return false;
-        if (role is CustomRoles.Flashman && pc.Is(CustomRoles.Swooper)) return false;
         return true;
     }
     static readonly IEnumerable<CustomRoles> ValidRoles = CustomRolesHelper.AllRoles.Where(role => !InvalidRoles.Contains(role));

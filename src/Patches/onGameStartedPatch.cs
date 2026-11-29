@@ -1,4 +1,4 @@
-using AmongUs.GameOptions;
+﻿using AmongUs.GameOptions;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using Hazel;
 using System.Collections;
@@ -333,8 +333,7 @@ internal static class SelectRolesPatch
     }
     public static void AssignAddons()
     {
-        if (CustomRoles.Lovers.IsEnable() && CustomRoles.Hater.IsEnable()) AssignLoversRoles();
-        else if (CustomRoles.Lovers.IsEnable() && IRandom.Instance.Next(0, 100) < Options.GetRoleChance(CustomRoles.Lovers)) AssignLoversRoles();
+        if (CustomRoles.Lovers.IsEnable() && IRandom.Instance.Next(0, 100) < Options.GetRoleChance(CustomRoles.Lovers)) AssignLoversRoles();
         if (CustomRoles.Madmate.IsEnable() && Options.MadmateSpawnMode.GetInt() == 0) AssignMadmateRoles();
         AddOnsAssignData.AssignAddOnsFromList();
 
@@ -373,7 +372,7 @@ internal static class SelectRolesPatch
         foreach (var pc in Main.AllPlayerControls)
         {
             if (pc.Is(CustomRoles.GM) || (PlayerState.GetByPlayerId(pc.PlayerId).SubRoles.Count >= Options.AddonsNumLimit.GetInt())
-                || pc.Is(CustomRoles.LazyGuy) || pc.Is(CustomRoles.Neptune) || pc.Is(CustomRoles.God) || pc.Is(CustomRoles.Hater)) continue;
+                || pc.Is(CustomRoles.LazyGuy) || pc.Is(CustomRoles.Neptune)) continue;
             allPlayers.Add(pc);
         }
         var loversRole = CustomRoles.Lovers;

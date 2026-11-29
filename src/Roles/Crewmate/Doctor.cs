@@ -1,6 +1,5 @@
 using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Crewmate;
@@ -39,7 +38,6 @@ public sealed class Doctor : RoleBase, IDeathReasonSeeable
     {
         if (seen == null || PlayerState.GetByPlayerId(seen.PlayerId)?.IsDead != true) return false;
         RevealedDeathReasons.Add(seen.PlayerId);
-        DoctorDeathReasonConfirmed.Trigger(Player);
         return true;
     }
     public override void OnVotingComplete(MeetingVoteManager.VoteResult voteResult)
@@ -50,7 +48,6 @@ public sealed class Doctor : RoleBase, IDeathReasonSeeable
             && vote.VotedFor == voteResult.Exiled.PlayerId)
         {
             VotedForRevealedImpostor = true;
-            DoctorTwoCasesSolved.Trigger(Player);
         }
     }
     private static void SetupOptionItem()

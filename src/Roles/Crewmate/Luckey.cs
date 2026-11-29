@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class Luckey : RoleBase
@@ -46,7 +45,7 @@ public sealed class Luckey : RoleBase
             info.AttemptKiller.SetKillCooldownV2(target: Player, forceAnime: true);
             if (!info.IsSuicide)
             {
-                if (blockedAttacks.Add(info)) LuckyEscape.Trigger(Player);
+                if (blockedAttacks.Add(info))  { };
             }
             return false;
         }

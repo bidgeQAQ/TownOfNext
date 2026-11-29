@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Impostor;
@@ -54,7 +53,7 @@ public sealed class Zombie : RoleBase, IImpostor
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         if (info.IsSuicide) return;
-        if (TotalSpeedReduced > 0f) ZombieSlowKill.Trigger(Player);
+        if (TotalSpeedReduced > 0f)  { };
         if (TotalSpeedReduced >= 0.3f) KilledAfterSpeedThreshold = true;
     }
     public override void ApplyGameOptions(IGameOptions opt) => opt.SetFloat(FloatOptionNames.ImpostorLightMod, 0.2f);

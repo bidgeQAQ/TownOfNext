@@ -1,6 +1,5 @@
 using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -46,10 +45,6 @@ public sealed class Vampire : RoleBase, IImpostor
 
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
-        if (resolvingBite == info.AttemptTarget && !info.IsSuicide && info.AttemptTarget.Data.IsDead
-            && !info.AttemptTarget.Data.Disconnected
-            && biteVictims.Add((info.AttemptTarget.PlayerId, info.AttemptTarget.FriendCode)))
-            BiteCompleted.Trigger(Player);
     }
 
     private static void SetupOptionItem()

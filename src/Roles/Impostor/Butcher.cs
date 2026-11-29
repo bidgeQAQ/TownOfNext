@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -53,7 +52,6 @@ public sealed class Butcher : RoleBase, IImpostor
             {
                 ButcherKilledPlayers.Add(target.PlayerId);
                 DismemberCount++;
-                ButcherDismember.Trigger(killer);
             }
             var ops = target.GetTruePosition();
             var rd = IRandom.Instance;

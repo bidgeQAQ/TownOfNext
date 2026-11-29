@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class LazyGuy : RoleBase
@@ -30,7 +29,6 @@ public sealed class LazyGuy : RoleBase
         if (!TaskDone)
         {
             TaskDone = true;
-            LazyGuyTaskDone.Trigger(Player);
         }
         cancel = false;
         return false;

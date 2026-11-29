@@ -1,8 +1,6 @@
 using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Core;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 
@@ -102,7 +100,6 @@ public sealed class SecurityGuard : RoleBase
         if (LockedVents.Add(ventId))
         {
             PersonallyLockedVents.Add(ventId);
-            VentLocked.Trigger(Player);
         }
         SendRPC_SyncLockedVents();
         Player.Notify(string.Format(GetString("SecurityGuardVentLocked"), ventId));

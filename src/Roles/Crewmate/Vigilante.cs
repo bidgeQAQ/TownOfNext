@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
-using TONX.Modules.Achievements.Crewmate;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -66,7 +65,6 @@ public sealed class Vigilante : RoleBase, IKiller
     {
         if (!info.AttemptTarget.GetCustomRole().IsImpostor()) return;
         ImpostorKillWon = true;
-        VigilanteEvilKill.Trigger(Player);
     }
     public override string GetProgressText(bool comms = false) => Utils.ColorString(CanUseKillButton() ? Color.yellow : Color.gray, $"({(CanUseKillButton() ? 1 : 0)})");
 }

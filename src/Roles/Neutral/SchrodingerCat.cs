@@ -1,6 +1,5 @@
-﻿using AmongUs.GameOptions;
+using AmongUs.GameOptions;
 using TONX.Attributes;
-using TONX.Modules.Achievements.Neutral;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Neutral;
@@ -80,7 +79,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
         if (target.GetCustomRole() == role && !target.Data.IsDead && role != CustomRoles.SchrodingerCat)
         {
             ConvertedPlayers[(target.PlayerId, target.FriendCode)] = (role, target.GetCountTypes());
-            CatConverted.Trigger(target);
         }
         Utils.NotifyRoles();
         Logger.Info($"薛定谔的猫{target?.Data?.PlayerName}被{killer.GetNameWithRole()}击杀了", "SchrodingerCat");
@@ -102,11 +100,7 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
             CustomRoles.Crewmate,
             CustomRoles.Impostor,
             CustomRoles.Sidekick,
-            CustomRoles.Pelican,
-            CustomRoles.BloodKnight,
-            CustomRoles.Demon,
-            CustomRoles.Hater,
-            CustomRoles.Stalker
+            CustomRoles.BloodKnight
         };
         List<CustomRoles> validCandidates = new List<CustomRoles>();
         allCandidates.Where(r => r.IsExist()).Do(validCandidates.Add);

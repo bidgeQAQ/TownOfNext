@@ -1,6 +1,5 @@
 using AmongUs.GameOptions;
 using Hazel;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -118,7 +117,6 @@ public sealed class BountyHunter : RoleBase, IImpostor
         if (info == bountyKill && !info.IsSuicide && info.AttemptTarget.Data.IsDead
             && !info.AttemptTarget.Data.Disconnected
             && bountyVictims.Add((info.AttemptTarget.PlayerId, info.AttemptTarget.FriendCode)))
-            BountyCompleted.Trigger(Player);
         bountyKill = null;
     }
 

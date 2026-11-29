@@ -1,6 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using TONX.Modules;
-using TONX.Modules.Achievements.Crewmate;
 
 namespace TONX.Roles.Crewmate;
 public sealed class DoveOfPeace : RoleBase
@@ -75,7 +74,6 @@ public sealed class DoveOfPeace : RoleBase
             });
             if (resetPlayers.Count > 0)
             {
-                DoveSongCooldownReset.Trigger(Player);
                 if (resetPlayers.Count > MaxSingleUseResets) MaxSingleUseResets = resetPlayers.Count;
             }
             Player.RPCPlayCustomSound("Dove");

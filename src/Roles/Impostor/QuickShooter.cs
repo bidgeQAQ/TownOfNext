@@ -1,7 +1,5 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
-using TONX.Modules.Achievements.Core;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -89,7 +87,6 @@ public sealed class QuickShooter : RoleBase, IImpostor
         if (Player.killTimer < 1 && shapeshifting)
         {
             ShotLimit++;
-            BulletStored.Trigger(Player);
             SendRPC();
             Storaging = true;
             Player.ResetKillCooldown();

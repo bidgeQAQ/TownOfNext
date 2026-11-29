@@ -1,7 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -74,7 +73,7 @@ public sealed class Escapist : RoleBase, IImpostor
             Player.RPCPlayCustomSound("Teleport");
             Utils.TP(Player.NetTransform, MarkedPosition);
             lastTeleport = Time.time;
-            if (distance >= 8f) EscapistReturned.Trigger(Player);
+            if (distance >= 8f)  { };
             Logger.Msg($"{Player.GetNameWithRole()}：{MarkedPosition}", "Escapist.OnShapeshift");
         }
         else

@@ -1,5 +1,4 @@
 ﻿using AmongUs.GameOptions;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -67,7 +66,6 @@ public sealed class CrewPostor : RoleBase, IImpostor
             if (killed)
             {
                 TaskKills++;
-                CrewpostorTaskKill.Trigger(Player);
             }
 
             Logger.Info($"船鬼完成任务击杀：{Player.GetNameWithRole()} => {target.GetNameWithRole()}", "CrewPostor.OnCompleteTask");

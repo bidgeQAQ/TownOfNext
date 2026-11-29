@@ -1,8 +1,7 @@
-﻿using AmongUs.GameOptions;
+using AmongUs.GameOptions;
 using Hazel;
 
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 
 namespace TONX.Roles.Impostor;
@@ -43,10 +42,6 @@ public sealed class Assassin : RoleBase, IImpostor
 
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
-        if (info.AttemptTarget == assassinationTarget && !info.IsSuicide && info.AttemptTarget.Data.IsDead
-            && !info.AttemptTarget.Data.Disconnected
-            && assassinationVictims.Add((info.AttemptTarget.PlayerId, info.AttemptTarget.FriendCode)))
-            AssassinationCompleted.Trigger(Player);
     }
     private static void SetupOptionItem()
     {

@@ -1,7 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
 using TONX.Modules;
-using TONX.Modules.Achievements.Impostor;
 using TONX.Roles.Core.Interfaces;
 using UnityEngine;
 
@@ -71,7 +70,6 @@ public sealed class Stealth : RoleBase, IImpostor
         if (playersToDarken.Any())
         {
             BlindKills++;
-            StealthBlindKill.Trigger(Player);
         }
         return true;
     }

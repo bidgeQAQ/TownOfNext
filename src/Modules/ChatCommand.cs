@@ -191,21 +191,21 @@ public class ChatCommand(List<string> keywords, Func<CommandAccess> access, Func
                 }
                 return (MsgRecallMode.Block, text);
             }),
-            new(["color", "colour"], () => Options.PlayerCanSetColor.GetBool() ? CommandAccess.All : CommandAccess.Host, mc =>
-            {
-                string text = GetString("Message.OnlyCanUseInLobby");
-                if (GameStates.IsLobby )
-                {
-                    text = GetString("IllegalColor");
-                    var color = Utils.MsgToColor(mc.Args, mc.IsFromSelf);
-                    if (color != byte.MaxValue)
-                    {
-                        mc.Player.RpcSetColor(color);
-                        text = string.Format(GetString("Message.SetColor"), mc.Args);
-                    }
-                }
-                return (MsgRecallMode.Block, text);
-            }),
+            //new(["color", "colour"], () => Options.PlayerCanSetColor.GetBool() ? CommandAccess.All : CommandAccess.Host, mc =>
+            //{
+            //    string text = GetString("Message.OnlyCanUseInLobby");
+            //    if (GameStates.IsLobby )
+            //    {
+            //        text = GetString("IllegalColor");
+            //        var color = Utils.MsgToColor(mc.Args, mc.IsFromSelf);
+            //        if (color != byte.MaxValue)
+            //        {
+            //            mc.Player.RpcSetColor(color);
+            //            text = string.Format(GetString("Message.SetColor"), mc.Args);
+            //        }
+            //    }
+            //    return (MsgRecallMode.Block, text);
+            //}),
             new(["qt", "quit"], () => CommandAccess.All, mc =>
             {
                 string text = GetString("Message.CanNotUseByHost");
@@ -273,38 +273,6 @@ public class ChatCommand(List<string> keywords, Func<CommandAccess> access, Func
                 Logger.Warn($"NamePlateId: {of.NamePlateId}", "Get Cos Id");
                 return (MsgRecallMode.Block, null);
             }), 
-            new(["achid","achevementid"], () => CommandAccess.All, mc =>
-            {
-                if (!GameStates.IsLobby)
-                    return (MsgRecallMode.Block, GetString("Achievement.SetWarning"));
-                _ = TONX.Modules.Achievements.Core.AchievementManager.DisplayAchievements(mc.Player);
-                return (MsgRecallMode.Block, null);
-            }),
-            new(["wach","wearachievement"], () => CommandAccess.All, mc =>
-            {
-                if (!GameStates.IsLobby)
-                    return (MsgRecallMode.Block, GetString("Achievement.SetWarning"));
-                if (!mc.HasValidArgs || !int.TryParse(mc.Args.Trim(), out int titleId))
-                    return (MsgRecallMode.Block, GetString("Achievement.Tip"));
-                if (GameStates.IsLocalGame)
-                    return (MsgRecallMode.Block, GetString("Achievement.Command.Local"));
-
-                _ = Achievements.Core.AchievementManager.WearAchievementTitleAndReplyAsync(mc.Player, titleId);
-                return (MsgRecallMode.Block, null);
-            }),
-            new(["ach","achievement"], () => CommandAccess.All, mc =>
-            {
-                if (!mc.HasValidArgs || !int.TryParse(mc.Args.Trim(), out int achId))
-                    return (MsgRecallMode.Block, GetString("Achievement.Tip2"));
-
-                var achievement = TONX.Modules.Achievements.Core.AchievementRegistry.GetById(achId);
-                if (achievement == null)
-                    return (MsgRecallMode.Block, string.Format(GetString("Achievement.NotFound"), achId));
-
-                string msg = $"<color={achievement.TitleColorHex}>【{GetString(achievement.Name)}】</color>\n" +
-                             GetString(achievement.Description);
-                return (MsgRecallMode.Block, msg);
-            }),
             new(["qq","dc"], () => CommandAccess.Host, mc =>
             {
                 Cloud.ShareLobby();
