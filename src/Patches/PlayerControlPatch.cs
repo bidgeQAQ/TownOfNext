@@ -1,4 +1,4 @@
-﻿using AmongUs.GameOptions;
+using AmongUs.GameOptions;
 using System.Text;
 using System.Text.RegularExpressions;
 using Hazel;
@@ -517,7 +517,7 @@ class FixedUpdatePatch
         CustomRoleManager.OnFixedUpdate(player);
         if (AmongUsClient.Instance.AmHost)
         {//実行クライアントがホストの場合のみ実行
-            if (GameStates.IsLobby && ((ModUpdater.hasUpdate && ModUpdater.forceUpdate) || ModUpdater.isBroken || !Main.AllowPublicRoom || !VersionChecker.IsSupported || !Main.IsPublicAvailableOnThisVersion) && AmongUsClient.Instance.IsGamePublic)
+            if (GameStates.IsLobby && (!Main.AllowPublicRoom || !VersionChecker.IsSupported || !Main.IsPublicAvailableOnThisVersion) && AmongUsClient.Instance.IsGamePublic)
                 AmongUsClient.Instance.ChangeGamePublic(false);
             if (GameStates.IsInTask && ReportDeadBodyPatch.CanReport[player.PlayerId] && ReportDeadBodyPatch.WaitReport[player.PlayerId].Count > 0)
             {

@@ -1,4 +1,4 @@
-﻿namespace TONX;
+namespace TONX;
 
 public static class ConfirmEjections
 {
@@ -28,7 +28,12 @@ public static class ConfirmEjections
 
         if (CustomRoles.Bard.IsExist()) // 吟游诗人创作
         {
-            try { text = ModUpdater.Get("https://v1.hitokoto.cn/?encode=text"); }
+            try
+            {
+                using var http = new HttpClient();
+                http.Timeout = TimeSpan.FromSeconds(10);
+                text = http.GetStringAsync("https://v1.hitokoto.cn/?encode=text").GetAwaiter().GetResult();
+            }
             catch { text = GetString("ByBardGetFailed"); }
             text += "\n\t\t——" + GetString("ByBard");
             goto EndOfSession;

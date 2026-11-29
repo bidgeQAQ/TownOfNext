@@ -340,7 +340,6 @@ public class Main : BasePlugin
         
         AmciRegistration.Register();
         
-        ModUpdater.RecordVisit();
 
         TONX.Logger.Msg("========= TONX loaded! =========", "Plugin Load");
     }

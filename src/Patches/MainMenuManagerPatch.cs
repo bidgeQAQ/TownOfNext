@@ -12,8 +12,6 @@ public class MainMenuManagerPatch
 
     public static GameObject QuitButton;
     public static GameObject WebsiteButton;
-    public static GameObject UpdateButton;
-    public static GameObject PlayButton;
 
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.OpenGameModeMenu))]
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.OpenAccountMenu))]
@@ -166,28 +164,6 @@ public class MainMenuManagerPatch
             Logger.Info("[MainMenu] vanilla quit/credits buttons hidden", "MainMenu");
         });
 
-
-#if Windows
-        if (UpdateButton == null)
-        {
-            PlayButton = __instance.playButton.gameObject;
-            UpdateButton = Object.Instantiate(PlayButton, PlayButton.transform.parent);
-            UpdateButton.name = "TONX Update Button";
-            UpdateButton.transform.localPosition = PlayButton.transform.localPosition - new Vector3(0f, 0f, 3f);
-            var passiveButton = UpdateButton.GetComponent<PassiveButton>();
-            passiveButton.inactiveSprites.GetComponent<SpriteRenderer>().color = new Color(0.49f, 0.34f, 0.62f, 0.8f);
-            passiveButton.activeSprites.GetComponent<SpriteRenderer>().color = new Color(0.49f, 0.34f, 0.62f, 1f);
-            passiveButton.OnClick = new();
-            passiveButton.OnClick.AddListener((Action)(() =>
-            {
-                PlayButton.SetActive(true);
-                UpdateButton.SetActive(false);
-                if (!DebugModeManager.AmDebugger || !Input.GetKey(KeyCode.LeftShift))
-                    ModUpdater.StartUpdate();
-            }));
-            UpdateButton.transform.transform.FindChild("FontPlacer").GetChild(0).gameObject.DestroyTranslator();
-        }
-#endif
 
         Application.targetFrameRate = Main.UnlockFPS.Value ? 165 : 60;
     }

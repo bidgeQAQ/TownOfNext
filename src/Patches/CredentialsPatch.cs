@@ -99,7 +99,6 @@ internal class VersionShowerStartPatch
         VersionChecker.Check();
 
         UpdateVersionShowerText();
-        ModUpdater.UpdateVisitCount();
 
         if (GameObject.Find("MainUI") == null) return;
         __instance.transform.SetParent(null);
@@ -118,11 +117,7 @@ internal class VersionShowerStartPatch
     public static void UpdateVersionShowerText()
     {
         if (!VersionShower) return;
-        var count = ModUpdater.visit_count;
-        var info = count > 0 && !Main.IsAprilFools
-            ? string.Format(GetString("TONXVisitorCount"), Main.ModColor, count)
-            : GetString("ConnectToTONXServerFailed");
-        VersionShower.text.text = VersionShowerText + "\n" + info;
+        VersionShower.text.text = VersionShowerText;
     }
 }
 

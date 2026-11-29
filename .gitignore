@@ -12,4 +12,5 @@ src/Properties/PublishProfiles/
 src/FodyWeavers.xsd
 
 *Sponsor.xlsx
+temp.ps1
 /Assets/~$Roles ID.xlsx
